@@ -20,10 +20,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { User } from "@/types/user";
-
 export function NavUser() {
   // TODO: Replace with Zustand auth store
-  // const user = useAuthStore((state) => state.user);
   const user: User = {
     id: "1",
     name: "User Name",
@@ -40,19 +38,14 @@ export function NavUser() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>
-        <button
-          type="button"
-          className="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left transition-colors hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
-        >
+      <DropdownMenuTrigger className="w-full">
+        <div className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:outline-none">
           <Avatar className="h-10 w-10">
             <AvatarImage
               src={user.avatar}
               alt={user.name}
             />
-            <AvatarFallback>
-              {userInitials}
-            </AvatarFallback>
+            <AvatarFallback>{userInitials}</AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-medium text-foreground">
@@ -63,7 +56,7 @@ export function NavUser() {
             </span>
           </div>
           <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </button>
+        </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side="top"
@@ -81,21 +74,23 @@ export function NavUser() {
             </span>
           </div>
         </DropdownMenuLabel>
+
         <DropdownMenuSeparator />
+
         <DropdownMenuGroup>
           <DropdownMenuItem disabled>
             <UserCircle className="mr-2 h-4 w-4" />
-            <span>Profile</span>
+            Profile
           </DropdownMenuItem>
           <DropdownMenuItem disabled>
             <Settings className="mr-2 h-4 w-4" />
-            <span>Settings</span>
+            Settings
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem className="text-destructive focus:text-destructive">
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Sign Out</span>
+          Sign Out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
