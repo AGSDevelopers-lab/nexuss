@@ -22,7 +22,7 @@ export function RecentActivity() {
       }
     >
       <div className="space-y-2">
-        {activities.map((activity) => (
+        {activities.slice(0, 5).map((activity) => (
           <ActivityItem
             key={activity.id}
             activity={activity}

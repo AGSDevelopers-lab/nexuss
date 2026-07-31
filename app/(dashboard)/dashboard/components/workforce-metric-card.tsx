@@ -10,7 +10,20 @@ export function WorkforceMetricCard({
   const Icon = metric.icon;
 
   return (
-    <div className="rounded-xl border p-4 transition-colors hover:bg-accent/40">
+    <div
+      className="
+        cursor-pointer
+        rounded-xl
+        border
+        p-4
+        transition-all
+        duration-200
+        hover:-translate-y-0.5
+        hover:border-primary/20
+        hover:bg-accent/40
+        hover:shadow-md
+      "
+    >
       <div className="mb-3 flex items-center justify-between">
         <Icon className="h-5 w-5 text-primary" />
 

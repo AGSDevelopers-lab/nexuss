@@ -37,20 +37,27 @@ export function StatCard({ stat }: StatCardProps) {
               </h3>
             </div>
 
-            <div className="space-y-1">
-              <div
-                className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}
-              >
-                <TrendIcon className="h-4 w-4" />
-                <span>
-                  {stat.change > 0 ? "+" : ""}
-                  {stat.change}%
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {stat.description}
-              </p>
+            <div className="space-y-2">
+              <div className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
+                {stat.trend !== "neutral" && (
+                  <TrendIcon className="h-4 w-4" />
+                )}
+
+              <span>
+                {stat.trend === "neutral"
+                  ? stat.description
+                  : `${stat.change > 0 ? "+" : ""}${stat.change}%`}
+              </span>
             </div>
+
+            <p className="text-xs font-medium">
+              {stat.description}
+            </p>
+
+            <p className="text-xs text-muted-foreground">
+              {stat.footer}
+            </p>
+          </div>
           </div>
           <div className="rounded-xl bg-primary/10 p-3">
             <Icon className="h-6 w-6 text-primary" />

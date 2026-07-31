@@ -2,6 +2,7 @@ import { format } from "date-fns";
 
 import {
   AttendanceTrend,
+  Celebrations,
   DashboardHeader,
   LeaveDistribution,
   Notifications,
@@ -9,8 +10,11 @@ import {
   QuickActions,
   RecentActivity,
   StatsGrid,
+  TodaysSchedule,
+  TodaysSnapshot,
   UpcomingEvents,
   WorkforceOverview,
+  LeaveBalanceSummary,
 } from "./components";
 
 export default function DashboardPage() {
@@ -25,10 +29,10 @@ export default function DashboardPage() {
 
       <StatsGrid />
 
-      {/* Primary Dashboard Widgets */}
       <div className="grid gap-6 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+        <div className="space-y-6 xl:col-span-2">
           <RecentActivity />
+          <TodaysSnapshot />
         </div>
 
         <div className="space-y-6">
@@ -37,23 +41,25 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Secondary Dashboard Widgets */}
       <div className="grid gap-6 lg:grid-cols-2">
         <UpcomingEvents />
         <WorkforceOverview />
       </div>
 
-      {/* Analytics */}
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="xl:col-span-2">
-          <AttendanceTrend />
-        </div>
-
+      <div className="grid gap-6 lg:grid-cols-2">
+        <AttendanceTrend />
         <LeaveDistribution />
       </div>
 
-      {/* Notifications */}
-      <Notifications />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <TodaysSchedule />
+        <Celebrations />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Notifications />
+        <LeaveBalanceSummary />
+      </div>
     </div>
   );
 }

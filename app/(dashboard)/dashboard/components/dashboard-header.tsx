@@ -13,7 +13,7 @@ export function DashboardHeader({
     <section className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
       <div className="space-y-2">
         <p className="text-sm font-medium text-primary">
-          Welcome back !
+          Welcome back!
         </p>
 
         <h1 className="text-3xl font-bold tracking-tight">
@@ -25,9 +25,15 @@ export function DashboardHeader({
           management from one place.
         </p>
 
-        <p className="text-sm text-muted-foreground">
-          {currentDate}
-        </p>
+        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          <span>{currentDate}</span>
+
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+
+            <span>Updated 2 mins ago</span>
+          </div>
+        </div>
       </div>
 
       <Button

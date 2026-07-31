@@ -8,6 +8,8 @@ export interface DashboardStat {
   change: number;
   trend: "up" | "down" | "neutral";
   description: string;
+  subtitle: string;
+  footer: string;
   icon: ComponentType<LucideProps>;
 }
 
@@ -25,13 +27,6 @@ export interface QuickAction {
   description: string;
   href: string;
   icon: ComponentType<LucideProps>;
-}
-
-export interface ActivityItem {
-  id: string;
-  title: string;
-  description: string;
-  timestamp: string;
 }
 
 export interface UpcomingEvent {
@@ -70,4 +65,46 @@ export interface WorkforceMetric {
   label: string;
   value: string;
   icon: ComponentType<LucideProps>;
+}
+
+export interface SnapshotMetric {
+  id: string;
+  label: string;
+  value: number;
+  icon: ComponentType<LucideProps>;
+  color: string;
+}
+
+export interface Celebration {
+  id: string;
+  type: "birthday" | "anniversary";
+  firstName: string;
+  lastName: string;
+  designation: string;
+  department: string;
+  avatar?: string;
+  date: string;
+  years?: number;
+}
+
+export interface ScheduleItem {
+  id: string;
+  title: string;
+  description: string;
+  startTime: string;
+  endTime: string;
+  type:
+    | "meeting"
+    | "interview"
+    | "review"
+    | "training";
+  attendees: number;
+}
+
+export interface LeaveBalance {
+  id: string;
+  label: string;
+  remaining: number;
+  total: number;
+  color: string;
 }
