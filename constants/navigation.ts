@@ -8,14 +8,13 @@ import {
   LayoutDashboard,
   Settings,
   SquareKanban,
-  Users,
-  UsersRound,
 } from "lucide-react";
 
 export interface NavigationItem {
   title: string;
-  href: string;
+  href?: string;
   icon: React.ElementType;
+  children?: NavigationItem[];
 }
 
 export const navigation: NavigationItem[] = [
@@ -26,18 +25,64 @@ export const navigation: NavigationItem[] = [
   },
   {
     title: "Organization",
-    href: "/organization",
     icon: Building2,
-  },
-  {
-    title: "Employees",
-    href: "/employees",
-    icon: Users,
-  },
-  {
-    title: "Departments",
-    href: "/departments",
-    icon: UsersRound,
+    children: [
+      {
+        title: "Overview",
+        href: "/organization",
+        icon: Building2,
+      },
+      {
+        title: "Company Profile",
+        href: "/organization/company",
+        icon: Building2,
+      },
+      {
+        title: "Business Hours",
+        href: "/organization/business-hours",
+        icon: Building2,
+      },
+      {
+        title: "Holiday Calendar",
+        href: "/organization/holiday-calendar",
+        icon: Building2,
+      },
+      {
+        title: "Attendance Policy",
+        href: "/organization/attendance-policy",
+        icon: Building2,
+      },
+      {
+        title: "Leave Policy",
+        href: "/organization/leave-policy",
+        icon: Building2,
+      },
+      {
+        title: "Financial Settings",
+        href: "/organization/financial-settings",
+        icon: Building2,
+      },
+      {
+        title: "Employees",
+        href: "/employees",
+        icon: Building2,
+      },
+      {
+        title: "Departments",
+        href: "/departments",
+        icon: Building2,
+      },
+      {
+        title: "Designations",
+        href: "/designations",
+        icon: Building2,
+      },
+      {
+        title: "Roles & Permissions",
+        href: "/roles",
+        icon: Building2,
+      },
+    ],
   },
   {
     title: "Attendance",

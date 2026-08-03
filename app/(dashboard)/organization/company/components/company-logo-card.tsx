@@ -16,7 +16,7 @@ export function CompanyLogoCard() {
         <CardTitle>Company Logo</CardTitle>
 
         <CardDescription>
-          Upload your organization's logo and branding assets.
+          Upload your organization&apos;s logo and branding assets.
         </CardDescription>
       </CardHeader>
 

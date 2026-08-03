@@ -10,7 +10,7 @@ export function CompanyInformationForm() {
       <CardHeader>
         <CardTitle>Company Information</CardTitle>
         <CardDescription>
-          Manage your organization's basic information.
+          Manage your organization&apos;s basic information.
         </CardDescription>
       </CardHeader>
 

@@ -18,7 +18,7 @@ export function ContactForm() {
         <CardTitle>Contact Information</CardTitle>
 
         <CardDescription>
-          Manage your organization's contact details.
+          Manage your organization&apos;s contact details.
         </CardDescription>
       </CardHeader>
 

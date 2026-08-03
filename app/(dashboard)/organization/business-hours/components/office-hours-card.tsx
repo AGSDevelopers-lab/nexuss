@@ -18,7 +18,7 @@ export function OfficeHoursCard() {
         <CardTitle>Office Hours</CardTitle>
 
         <CardDescription>
-          Configure the organization's standard working hours.
+          Configure the organization&apos;s standard working hours.
         </CardDescription>
       </CardHeader>
 

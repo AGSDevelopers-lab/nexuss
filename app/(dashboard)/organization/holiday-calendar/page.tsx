@@ -1,5 +1,4 @@
 import {
-  AddHolidayDialog,
   HolidayCalendarHeader,
   HolidayToolbar,
   HolidaysTable,
@@ -16,8 +15,6 @@ export default function HolidayCalendarPage() {
       <HolidayToolbar />
 
       <HolidaysTable />
-
-      <AddHolidayDialog />
     </main>
   );
 }

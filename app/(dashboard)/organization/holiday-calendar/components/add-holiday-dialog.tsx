@@ -34,12 +34,14 @@ export function AddHolidayDialog() {
       open={open}
       onOpenChange={setOpen}
     >
-      <DialogTrigger>
-        <Button>
+      <DialogTrigger
+        render={
+          <Button>
             <CalendarPlus className="mr-2 h-4 w-4" />
             Add Holiday
-        </Button>
-      </DialogTrigger>
+          </Button>
+        }
+        />
 
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
