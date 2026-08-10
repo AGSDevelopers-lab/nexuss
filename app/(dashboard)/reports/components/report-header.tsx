@@ -1,20 +1,12 @@
-interface ReportHeaderProps {
-  title: string;
-  description: string;
-}
-
-export function ReportHeader({
-  title,
-  description,
-}: ReportHeaderProps) {
+export function ReportHeader() {
   return (
     <div className="space-y-2">
       <h1 className="text-3xl font-bold tracking-tight">
-        {title}
+        Reports
       </h1>
 
       <p className="text-muted-foreground">
-        {description}
+        Generate, manage and export organizational reports.
       </p>
     </div>
   );

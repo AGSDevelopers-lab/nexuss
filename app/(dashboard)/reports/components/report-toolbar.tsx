@@ -1,4 +1,6 @@
-import { Search, FileText } from "lucide-react";
+"use client";
+
+import { Search } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 
@@ -10,47 +12,133 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { ReportDialog } from "./report-dialog";
+import type { ReportCategory } from "../types/report";
 
-export function ReportToolbar() {
+type CategoryFilter =
+  | "All Report Types"
+  | ReportCategory;
+
+type StatusFilter =
+  | "All Status"
+  | "Generated"
+  | "Scheduled"
+  | "Failed";
+
+interface ReportToolbarProps {
+  search: string;
+  onSearchChange: (value: string) => void;
+
+  category: CategoryFilter;
+  onCategoryChange: (value: CategoryFilter) => void;
+
+  status: StatusFilter;
+  onStatusChange: (value: StatusFilter) => void;
+}
+
+export function ReportToolbar({
+  search,
+  onSearchChange,
+  category,
+  onCategoryChange,
+  status,
+  onStatusChange,
+}: ReportToolbarProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-1 flex-col gap-4 md:flex-row">
-        <div className="relative w-full md:max-w-sm">
+    <div className="rounded-xl border bg-card p-4">
+      <div className="flex flex-col gap-4">
+        {/* Search */}
+        <div className="relative w-full">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
           <Input
+            value={search}
+            onChange={(event) =>
+              onSearchChange(event.target.value)
+            }
             placeholder="Search reports..."
             className="pl-10"
           />
         </div>
 
-        <Select defaultValue="all">
-          <SelectTrigger className="w-full md:w-44">
-            <SelectValue />
-          </SelectTrigger>
+        {/* Filters */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {/* Report Type */}
+          <Select
+            value={category}
+            onValueChange={(value) =>
+              onCategoryChange(
+                value as CategoryFilter
+              )
+            }
+          >
+            <SelectTrigger className="w-full sm:w-52">
+              <SelectValue />
+            </SelectTrigger>
 
-          <SelectContent>
-            <SelectItem value="all">
-              All Categories
-            </SelectItem>
+            <SelectContent>
+              <SelectItem value="All Report Types">
+                All Report Types
+              </SelectItem>
 
-            <SelectItem value="attendance">
-              Attendance
-            </SelectItem>
+              <SelectItem value="Attendance">
+                Attendance
+              </SelectItem>
 
-            <SelectItem value="leave">
-              Leave
-            </SelectItem>
+              <SelectItem value="Leave">
+                Leave
+              </SelectItem>
 
-            <SelectItem value="employee">
-              Employee
-            </SelectItem>
-          </SelectContent>
-        </Select>
+              <SelectItem value="Department">
+                Department
+              </SelectItem>
+
+              <SelectItem value="Employee Productivity">
+                Employee Productivity
+              </SelectItem>
+
+              <SelectItem value="Project Performance">
+                Project Performance
+              </SelectItem>
+
+              <SelectItem value="Custom">
+                Custom
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          {/* Status */}
+          <Select
+            value={status}
+            onValueChange={(value) =>
+              onStatusChange(
+                value as StatusFilter
+              )
+            }
+          >
+            <SelectTrigger className="w-full sm:w-40">
+              <SelectValue />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="All Status">
+                All Status
+              </SelectItem>
+
+              <SelectItem value="Generated">
+                Generated
+              </SelectItem>
+
+              <SelectItem value="Scheduled">
+                Scheduled
+              </SelectItem>
+
+              <SelectItem value="Failed">
+                Failed
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
-
-      <ReportDialog />
     </div>
   );
 }

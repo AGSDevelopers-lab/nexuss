@@ -1,6 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 
-import type { TaskPriority, TaskStatus } from "../types/task";
+import type {
+  TaskPriority,
+  TaskStatus,
+} from "../types/task";
 
 interface TaskStatusBadgeProps {
   status: TaskStatus;
@@ -13,10 +16,10 @@ const statusVariant = {
   Completed: "default",
 } as const;
 
-const priorityColor = {
-  High: "text-red-500",
-  Medium: "text-yellow-500",
-  Low: "text-green-500",
+const priorityClass = {
+  High: "text-red-600",
+  Medium: "text-yellow-600",
+  Low: "text-green-600",
 };
 
 export function TaskStatusBadge({
@@ -24,13 +27,16 @@ export function TaskStatusBadge({
   priority,
 }: TaskStatusBadgeProps) {
   return (
-    <div className="flex flex-col gap-1">
-      <Badge variant={statusVariant[status]}>
+    <div className="flex flex-col items-start gap-1">
+      <Badge
+        variant={statusVariant[status]}
+        className="w-fit"
+      >
         {status}
       </Badge>
 
       <span
-        className={`text-xs font-medium ${priorityColor[priority]}`}
+        className={`text-xs font-medium ${priorityClass[priority]}`}
       >
         {priority} Priority
       </span>

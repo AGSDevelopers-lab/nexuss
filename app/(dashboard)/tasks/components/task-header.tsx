@@ -8,12 +8,12 @@ export function TaskHeader({
   description,
 }: TaskHeaderProps) {
   return (
-    <div className="space-y-2">
-      <h1 className="text-3xl font-bold tracking-tight">
+    <div className="space-y-1">
+      <h1 className="text-2xl font-semibold tracking-tight">
         {title}
       </h1>
 
-      <p className="text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {description}
       </p>
     </div>

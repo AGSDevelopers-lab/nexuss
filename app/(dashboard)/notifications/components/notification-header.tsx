@@ -1,20 +1,12 @@
-interface NotificationHeaderProps {
-  title: string;
-  description: string;
-}
-
-export function NotificationHeader({
-  title,
-  description,
-}: NotificationHeaderProps) {
+export function NotificationHeader() {
   return (
     <div className="space-y-2">
       <h1 className="text-3xl font-bold tracking-tight">
-        {title}
+        Notifications
       </h1>
 
       <p className="text-muted-foreground">
-        {description}
+        View and manage system notifications, reminders and alerts.
       </p>
     </div>
   );

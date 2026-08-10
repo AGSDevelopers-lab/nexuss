@@ -1,22 +1,39 @@
 import { Badge } from "@/components/ui/badge";
 
-import type { NotificationStatus } from "../types/notification";
+import type {
+  NotificationPriority,
+  NotificationStatus,
+} from "../types/notification";
 
 interface NotificationStatusBadgeProps {
   status: NotificationStatus;
+  priority: NotificationPriority;
 }
 
-const variants = {
+const statusVariants = {
   Read: "secondary",
   Unread: "default",
 } as const;
 
+const priorityVariants = {
+  Low: "secondary",
+  Medium: "outline",
+  High: "destructive",
+} as const;
+
 export function NotificationStatusBadge({
   status,
+  priority,
 }: NotificationStatusBadgeProps) {
   return (
-    <Badge variant={variants[status]}>
-      {status}
-    </Badge>
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge variant={statusVariants[status]}>
+        {status}
+      </Badge>
+
+      <Badge variant={priorityVariants[priority]}>
+        {priority}
+      </Badge>
+    </div>
   );
 }
