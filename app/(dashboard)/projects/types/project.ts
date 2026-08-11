@@ -9,20 +9,49 @@ export type ProjectPriority =
   | "Medium"
   | "High";
 
+export type ProjectRisk =
+  | "Low"
+  | "Medium"
+  | "High"
+  | "Critical";
+
+export interface ProjectMilestone {
+  id: string;
+  title: string;
+  dueDate: string;
+  completed: boolean;
+}
+
+export interface ProjectDocument {
+  id: string;
+  name: string;
+  type: string;
+  size: string;
+}
+
 export interface Project {
   id: string;
 
   name: string;
+  description: string;
 
   client: string;
-
   manager: string;
 
   teamSize: number;
 
+  startDate?: string;
   deadline: string;
 
   priority: ProjectPriority;
-
   status: ProjectStatus;
+  risk: ProjectRisk;
+
+  progress: number;
+
+  budget: number;
+  spent: number;
+
+  milestones: ProjectMilestone[];
+  documents: ProjectDocument[];
 }

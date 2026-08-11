@@ -1,5 +1,14 @@
-import { Search } from "lucide-react";
+"use client";
 
+import {
+  KanbanSquare,
+  List,
+  Plus,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import {
@@ -10,75 +19,167 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { ProjectDialog } from "./project-dialog";
+import { cn } from "@/lib/utils";
 
-export function ProjectToolbar() {
+export type ProjectViewMode =
+  | "kanban"
+  | "list";
+
+interface ProjectToolbarProps {
+  search: string;
+  onSearchChange: (value: string) => void;
+
+  status: string;
+  onStatusChange: (value: string | null) => void;
+
+  priority: string;
+  onPriorityChange: (value: string | null) => void;
+
+  viewMode: ProjectViewMode;
+  onViewModeChange: (
+    value: ProjectViewMode,
+  ) => void;
+
+  onCreateProject: () => void;
+}
+
+export function ProjectToolbar({
+  search,
+  onSearchChange,
+  status,
+  onStatusChange,
+  priority,
+  onPriorityChange,
+  viewMode,
+  onViewModeChange,
+  onCreateProject,
+}: ProjectToolbarProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-1 flex-col gap-4 md:flex-row">
-        <div className="relative w-full md:max-w-sm">
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
           <Input
-            placeholder="Search projects..."
-            className="pl-10"
+            value={search}
+            onChange={(event) =>
+              onSearchChange(event.target.value)
+            }
+            placeholder="Search projects, clients, managers..."
+            className="h-10 pl-10"
           />
         </div>
 
-        <Select defaultValue="all">
-          <SelectTrigger className="w-full md:w-44">
-            <SelectValue />
-          </SelectTrigger>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Select
+            value={status}
+            onValueChange={onStatusChange}
+          >
+            <SelectTrigger className="w-full sm:w-40">
+              <SlidersHorizontal className="mr-2 h-4 w-4 text-muted-foreground" />
 
-          <SelectContent>
-            <SelectItem value="all">
-              All Status
-            </SelectItem>
+              <SelectValue />
+            </SelectTrigger>
 
-            <SelectItem value="planning">
-              Planning
-            </SelectItem>
+            <SelectContent>
+              <SelectItem value="All Status">
+                All Status
+              </SelectItem>
 
-            <SelectItem value="progress">
-              In Progress
-            </SelectItem>
+              <SelectItem value="Planning">
+                Planning
+              </SelectItem>
 
-            <SelectItem value="completed">
-              Completed
-            </SelectItem>
+              <SelectItem value="In Progress">
+                In Progress
+              </SelectItem>
 
-            <SelectItem value="hold">
-              On Hold
-            </SelectItem>
-          </SelectContent>
-        </Select>
+              <SelectItem value="Completed">
+                Completed
+              </SelectItem>
 
-        <Select defaultValue="all">
-          <SelectTrigger className="w-full md:w-44">
-            <SelectValue />
-          </SelectTrigger>
+              <SelectItem value="On Hold">
+                On Hold
+              </SelectItem>
+            </SelectContent>
+          </Select>
 
-          <SelectContent>
-            <SelectItem value="all">
-              All Priority
-            </SelectItem>
+          <Select
+            value={priority}
+            onValueChange={onPriorityChange}
+          >
+            <SelectTrigger className="w-full sm:w-40">
+              <SlidersHorizontal className="mr-2 h-4 w-4 text-muted-foreground" />
 
-            <SelectItem value="high">
-              High
-            </SelectItem>
+              <SelectValue />
+            </SelectTrigger>
 
-            <SelectItem value="medium">
-              Medium
-            </SelectItem>
+            <SelectContent>
+              <SelectItem value="All Priority">
+                All Priority
+              </SelectItem>
 
-            <SelectItem value="low">
-              Low
-            </SelectItem>
-          </SelectContent>
-        </Select>
+              <SelectItem value="High">
+                High
+              </SelectItem>
+
+              <SelectItem value="Medium">
+                Medium
+              </SelectItem>
+
+              <SelectItem value="Low">
+                Low
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <ProjectDialog />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center rounded-lg border bg-card p-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              onViewModeChange("kanban")
+            }
+            className={cn(
+              "gap-2",
+              viewMode === "kanban" &&
+                "bg-muted",
+            )}
+          >
+            <KanbanSquare className="h-4 w-4" />
+            Kanban
+          </Button>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              onViewModeChange("list")
+            }
+            className={cn(
+              "gap-2",
+              viewMode === "list" &&
+                "bg-muted",
+            )}
+          >
+            <List className="h-4 w-4" />
+            List
+          </Button>
+        </div>
+
+        <Button
+          type="button"
+          onClick={onCreateProject}
+        >
+          <Plus className="mr-2 h-4 w-4" />
+          New Project
+        </Button>
+      </div>
     </div>
   );
 }

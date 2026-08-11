@@ -10,6 +10,7 @@ const variantMap = {
   Pending: "secondary",
   Approved: "default",
   Rejected: "destructive",
+  Cancelled: "outline",
 } as const;
 
 export function LeaveStatusBadge({

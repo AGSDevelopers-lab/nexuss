@@ -1,4 +1,10 @@
-import { Search } from "lucide-react";
+"use client";
+
+import {
+  CalendarDays,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 
@@ -10,71 +16,144 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { AttendanceDialog } from "./attendance-dialog";
+interface AttendanceToolbarProps {
+  search: string;
+  onSearchChange: (value: string) => void;
 
-export function AttendanceToolbar() {
+  period: string;
+  onPeriodChange: (value: string) => void;
+
+  department: string;
+  onDepartmentChange: (value: string) => void;
+
+  shift: string;
+  onShiftChange: (value: string) => void;
+
+  status: string;
+  onStatusChange: (value: string) => void;
+}
+
+export function AttendanceToolbar({
+  search,
+  onSearchChange,
+  period,
+  onPeriodChange,
+  department,
+  onDepartmentChange,
+  shift,
+  onShiftChange,
+  status,
+  onStatusChange,
+}: AttendanceToolbarProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-1 flex-col gap-4 md:flex-row">
-        <div className="relative w-full md:max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    <div className="space-y-3">
+      <div className="relative w-full">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
-          <Input
-            placeholder="Search attendance..."
-            className="pl-10"
-          />
-        </div>
+        <Input
+          value={search}
+          onChange={(event) =>
+            onSearchChange(event.target.value)
+          }
+          placeholder="Search employees, departments..."
+          className="h-10 pl-10"
+        />
+      </div>
 
-        <Select defaultValue="today">
-          <SelectTrigger className="w-full md:w-44">
+      <div className="flex flex-col gap-2 rounded-xl border bg-card p-3 sm:flex-row sm:flex-wrap">
+        <Select
+          value={period}
+          onValueChange={(value) =>
+            onPeriodChange(value ?? "today")
+          }
+        >
+          <SelectTrigger className="w-full sm:w-40">
+            <CalendarDays className="mr-2 h-4 w-4 text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem value="today">
-              Today
-            </SelectItem>
+            <SelectItem value="today">Today</SelectItem>
+            <SelectItem value="week">This Week</SelectItem>
+            <SelectItem value="month">This Month</SelectItem>
+          </SelectContent>
+        </Select>
 
-            <SelectItem value="week">
-              This Week
-            </SelectItem>
+        <Select
+          value={department}
+          onValueChange={(value) =>
+            onDepartmentChange(value ?? "All Departments")
+          }
+        >
+          <SelectTrigger className="w-full sm:w-44">
+            <SelectValue />
+          </SelectTrigger>
 
-            <SelectItem value="month">
-              This Month
+          <SelectContent>
+            <SelectItem value="All Departments">
+              All Departments
+            </SelectItem>
+            <SelectItem value="Engineering">
+              Engineering
+            </SelectItem>
+            <SelectItem value="HR">HR</SelectItem>
+            <SelectItem value="Finance">
+              Finance
+            </SelectItem>
+            <SelectItem value="Marketing">
+              Marketing
             </SelectItem>
           </SelectContent>
         </Select>
 
-        <Select defaultValue="all">
-          <SelectTrigger className="w-full md:w-44">
+        <Select
+          value={shift}
+          onValueChange={(value) =>
+            onShiftChange(value ?? "All Shifts")
+          }
+        >
+          <SelectTrigger className="w-full sm:w-40">
+            <SlidersHorizontal className="mr-2 h-4 w-4 text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem value="all">
+            <SelectItem value="All Shifts">
+              All Shifts
+            </SelectItem>
+            <SelectItem value="General">General</SelectItem>
+            <SelectItem value="Morning">Morning</SelectItem>
+            <SelectItem value="Evening">Evening</SelectItem>
+            <SelectItem value="Night">Night</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={status}
+          onValueChange={(value) =>
+            onStatusChange(value ?? "All Status")
+          }
+        >
+          <SelectTrigger className="w-full sm:w-40">
+            <SelectValue />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="All Status">
               All Status
             </SelectItem>
-
-            <SelectItem value="present">
-              Present
+            <SelectItem value="Present">Present</SelectItem>
+            <SelectItem value="Late">Late</SelectItem>
+            <SelectItem value="Half Day">
+              Half Day
             </SelectItem>
-
-            <SelectItem value="late">
-              Late
-            </SelectItem>
-
-            <SelectItem value="leave">
+            <SelectItem value="On Leave">
               On Leave
             </SelectItem>
-
-            <SelectItem value="absent">
-              Absent
-            </SelectItem>
+            <SelectItem value="Absent">Absent</SelectItem>
           </SelectContent>
         </Select>
       </div>
-
-      <AttendanceDialog />
     </div>
   );
 }

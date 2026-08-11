@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/dialog";
 
 import { Input } from "@/components/ui/input";
-
 import { Label } from "@/components/ui/label";
 
 import {
@@ -45,19 +44,18 @@ export function AttendanceDialog() {
         }
       />
 
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             Mark Attendance
           </DialogTitle>
 
           <DialogDescription>
-            Record attendance for an employee.
+            Record attendance, shift and working hours for an employee.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-6 py-4 md:grid-cols-2">
-
+        <div className="grid gap-5 py-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label>Employee ID</Label>
 
@@ -71,18 +69,34 @@ export function AttendanceDialog() {
           </div>
 
           <div className="space-y-2">
-            <Label>Check In</Label>
+            <Label>Shift</Label>
 
-            <Input type="time" />
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Select Shift" />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="general">
+                  General
+                </SelectItem>
+
+                <SelectItem value="morning">
+                  Morning
+                </SelectItem>
+
+                <SelectItem value="evening">
+                  Evening
+                </SelectItem>
+
+                <SelectItem value="night">
+                  Night
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">
-            <Label>Check Out</Label>
-
-            <Input type="time" />
-          </div>
-
-          <div className="space-y-2 md:col-span-2">
             <Label>Status</Label>
 
             <Select>
@@ -114,6 +128,33 @@ export function AttendanceDialog() {
             </Select>
           </div>
 
+          <div className="space-y-2">
+            <Label>Check In</Label>
+
+            <Input type="time" />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Check Out</Label>
+
+            <Input type="time" />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Overtime</Label>
+
+            <Input
+              type="number"
+              min="0"
+              placeholder="0"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Notes</Label>
+
+            <Input placeholder="Optional attendance note" />
+          </div>
         </div>
 
         <DialogFooter>
@@ -124,7 +165,9 @@ export function AttendanceDialog() {
             Cancel
           </Button>
 
-          <Button>
+          <Button
+            onClick={() => setOpen(false)}
+          >
             Save Attendance
           </Button>
         </DialogFooter>
