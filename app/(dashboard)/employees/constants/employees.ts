@@ -15,6 +15,7 @@ export const employees: Employee[] = [
     joinDate: "12 Jan 2024",
     status: "Active",
   },
+
   {
     id: "2",
     employeeId: "EMP-1002",
@@ -29,6 +30,7 @@ export const employees: Employee[] = [
     joinDate: "03 Apr 2023",
     status: "Active",
   },
+
   {
     id: "3",
     employeeId: "EMP-1003",
@@ -42,5 +44,50 @@ export const employees: Employee[] = [
     workLocation: "Mumbai",
     joinDate: "18 Aug 2022",
     status: "Probation",
+  },
+
+  {
+    id: "4",
+    employeeId: "EMP-1004",
+    firstName: "Sneha",
+    lastName: "Kapoor",
+    email: "sneha.kapoor@company.com",
+    department: "Engineering",
+    designation: "Software Engineer",
+    manager: "Rahul Verma",
+    employmentType: "Contract",
+    workLocation: "Kolkata",
+    joinDate: "15 Feb 2026",
+    status: "Probation",
+  },
+
+  {
+    id: "5",
+    employeeId: "EMP-1005",
+    firstName: "Amit",
+    lastName: "Roy",
+    email: "amit.roy@company.com",
+    department: "Sales",
+    designation: "Sales Manager",
+    manager: "Priya Das",
+    employmentType: "Full Time",
+    workLocation: "Bengaluru",
+    joinDate: "21 Sep 2021",
+    status: "Notice Period",
+  },
+
+  {
+    id: "6",
+    employeeId: "EMP-1006",
+    firstName: "Meera",
+    lastName: "Nair",
+    email: "meera.nair@company.com",
+    department: "Marketing",
+    designation: "Marketing Executive",
+    manager: "Aditi Sen",
+    employmentType: "Part Time",
+    workLocation: "Kolkata",
+    joinDate: "08 Jun 2025",
+    status: "Active",
   },
 ];

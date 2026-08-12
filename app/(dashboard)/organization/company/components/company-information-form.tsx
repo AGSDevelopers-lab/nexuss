@@ -1,74 +1,150 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { companyProfile } from "../constants/company";
+import type { CompanyProfile } from "../types/company";
 
-export function CompanyInformationForm() {
+interface CompanyInformationFormProps {
+  company: CompanyProfile;
+
+  onChange: (
+    field: keyof CompanyProfile,
+    value: string,
+  ) => void;
+}
+
+export function CompanyInformationForm({
+  company,
+  onChange,
+}: CompanyInformationFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Company Information</CardTitle>
+        <CardTitle>
+          Company Information
+        </CardTitle>
+
         <CardDescription>
-          Manage your organization&apos;s basic information.
+          Manage your organization's basic information.
         </CardDescription>
       </CardHeader>
 
       <CardContent>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="companyName">Company Name</Label>
-            <Input
-              id="companyName"
-              defaultValue={companyProfile.companyName}
-            />
-          </div>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Field
+            id="companyName"
+            label="Company Name"
+            value={company.companyName}
+            onChange={(value) =>
+              onChange(
+                "companyName",
+                value,
+              )
+            }
+          />
 
-          <div className="space-y-2">
-            <Label htmlFor="legalEntityName">
-              Legal Entity Name
-            </Label>
-            <Input
-              id="legalEntityName"
-              defaultValue={companyProfile.legalEntityName}
-            />
-          </div>
+          <Field
+            id="legalEntityName"
+            label="Legal Entity Name"
+            value={
+              company.legalEntityName
+            }
+            onChange={(value) =>
+              onChange(
+                "legalEntityName",
+                value,
+              )
+            }
+          />
 
-          <div className="space-y-2">
-            <Label htmlFor="industry">Industry</Label>
-            <Input
-              id="industry"
-              defaultValue={companyProfile.industry}
-            />
-          </div>
+          <Field
+            id="industry"
+            label="Industry"
+            value={company.industry}
+            onChange={(value) =>
+              onChange(
+                "industry",
+                value,
+              )
+            }
+          />
 
-          <div className="space-y-2">
-            <Label htmlFor="companySize">Company Size</Label>
-            <Input
-              id="companySize"
-              defaultValue={companyProfile.companySize}
-            />
-          </div>
+          <Field
+            id="companySize"
+            label="Company Size"
+            value={company.companySize}
+            onChange={(value) =>
+              onChange(
+                "companySize",
+                value,
+              )
+            }
+          />
 
-          <div className="space-y-2">
-            <Label htmlFor="founded">
-              Founded Year
-            </Label>
-            <Input
-              id="founded"
-              defaultValue={companyProfile.founded}
-            />
-          </div>
+          <Field
+            id="founded"
+            label="Founded Year"
+            value={company.founded}
+            onChange={(value) =>
+              onChange(
+                "founded",
+                value,
+              )
+            }
+          />
 
-          <div className="space-y-2">
-            <Label htmlFor="website">Website</Label>
-            <Input
-              id="website"
-              defaultValue={companyProfile.website}
-            />
-          </div>
+          <Field
+            id="website"
+            label="Website"
+            value={company.website}
+            onChange={(value) =>
+              onChange(
+                "website",
+                value,
+              )
+            }
+          />
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>
+        {label}
+      </Label>
+
+      <Input
+        id={id}
+        value={value}
+        onChange={(event) =>
+          onChange(
+            event.target.value,
+          )
+        }
+      />
+    </div>
   );
 }

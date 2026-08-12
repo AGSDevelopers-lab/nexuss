@@ -1,7 +1,11 @@
-import { Search } from "lucide-react";
+"use client";
+
+import {
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 
 import { Input } from "@/components/ui/input";
-import { DepartmentDialog } from "./department-dialog";
 
 import {
   Select,
@@ -11,41 +15,69 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export function DepartmentsToolbar() {
+interface DepartmentsToolbarProps {
+  search: string;
+
+  onSearchChange: (value: string) => void;
+
+  status: string;
+
+  onStatusChange: (value: string) => void;
+}
+
+export function DepartmentsToolbar({
+  search,
+  onSearchChange,
+  status,
+  onStatusChange,
+}: DepartmentsToolbarProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-1 flex-col gap-4 md:flex-row">
-        <div className="relative w-full md:max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    <div className="space-y-3">
+      <div className="relative w-full">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
-          <Input
-            placeholder="Search departments..."
-            className="pl-10"
-          />
-        </div>
+        <Input
+          value={search}
+          onChange={(event) =>
+            onSearchChange(
+              event.target.value,
+            )
+          }
+          placeholder="Search departments, heads, locations..."
+          className="h-10 pl-10"
+        />
+      </div>
 
-        <Select defaultValue="all">
-          <SelectTrigger className="w-full md:w-44">
+      <div className="flex flex-wrap gap-2 rounded-xl border bg-card p-3">
+        <Select
+          value={status}
+          onValueChange={(value) =>
+            onStatusChange(
+              value ?? "All Status",
+            )
+          }
+        >
+          <SelectTrigger className="w-full sm:w-44">
+            <SlidersHorizontal className="mr-2 h-4 w-4 text-muted-foreground" />
+
             <SelectValue />
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem value="all">
+            <SelectItem value="All Status">
               All Status
             </SelectItem>
 
-            <SelectItem value="active">
+            <SelectItem value="Active">
               Active
             </SelectItem>
 
-            <SelectItem value="inactive">
+            <SelectItem value="Inactive">
               Inactive
             </SelectItem>
           </SelectContent>
         </Select>
       </div>
-
-      <DepartmentDialog />
     </div>
   );
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardContent,
@@ -5,25 +7,40 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import { companyProfile } from "../constants/company";
+import type { CompanyProfile } from "../types/company";
 
-export function ContactForm() {
+interface ContactFormProps {
+  company: CompanyProfile;
+
+  onChange: (
+    field: keyof CompanyProfile,
+    value: string,
+  ) => void;
+}
+
+export function ContactForm({
+  company,
+  onChange,
+}: ContactFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Contact Information</CardTitle>
+        <CardTitle>
+          Contact Information
+        </CardTitle>
 
         <CardDescription>
-          Manage your organization&apos;s contact details.
+          Manage your organization's contact details.
         </CardDescription>
       </CardHeader>
 
       <CardContent>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="email">
               Business Email
@@ -32,7 +49,13 @@ export function ContactForm() {
             <Input
               id="email"
               type="email"
-              defaultValue={companyProfile.email}
+              value={company.email}
+              onChange={(event) =>
+                onChange(
+                  "email",
+                  event.target.value,
+                )
+              }
             />
           </div>
 
@@ -43,7 +66,13 @@ export function ContactForm() {
 
             <Input
               id="phone"
-              defaultValue={companyProfile.phone}
+              value={company.phone}
+              onChange={(event) =>
+                onChange(
+                  "phone",
+                  event.target.value,
+                )
+              }
             />
           </div>
 
@@ -55,7 +84,13 @@ export function ContactForm() {
             <Textarea
               id="address"
               rows={4}
-              defaultValue={companyProfile.address}
+              value={company.address}
+              onChange={(event) =>
+                onChange(
+                  "address",
+                  event.target.value,
+                )
+              }
             />
           </div>
         </div>

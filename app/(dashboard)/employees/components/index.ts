@@ -1,5 +1,7 @@
-export * from "./employee-header";
-export * from "./employee-toolbar";
-export * from "./employee-table";
-export * from "./employee-dialog";
-export * from "./employee-status-badge";
+export { EmployeeDetailsSheet } from "./employee-details-sheet";
+export { EmployeeDialog } from "./employee-dialog";
+export { EmployeeHeader } from "./employee-header";
+export { EmployeeStatusBadge } from "./employee-status-badge";
+export { EmployeeSummary } from "./employee-summary";
+export { EmployeeTable } from "./employee-table";
+export { EmployeeToolbar } from "./employee-toolbar";

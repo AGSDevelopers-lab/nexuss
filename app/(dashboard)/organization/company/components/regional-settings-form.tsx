@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardContent,
@@ -5,58 +7,108 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { companyProfile } from "../constants/company";
+import type { CompanyProfile } from "../types/company";
 
-export function RegionalSettingsForm() {
+interface RegionalSettingsFormProps {
+  company: CompanyProfile;
+
+  onChange: (
+    field: keyof CompanyProfile,
+    value: string,
+  ) => void;
+}
+
+export function RegionalSettingsForm({
+  company,
+  onChange,
+}: RegionalSettingsFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Regional Settings</CardTitle>
+        <CardTitle>
+          Regional Settings
+        </CardTitle>
 
         <CardDescription>
-          Configure your organization&apos;s regional preferences.
+          Configure your organization's regional preferences.
         </CardDescription>
       </CardHeader>
 
       <CardContent>
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="space-y-2">
-            <Label htmlFor="timezone">
-              Timezone
-            </Label>
+        <div className="grid gap-5 md:grid-cols-3">
+          <Field
+            id="timezone"
+            label="Timezone"
+            value={company.timezone}
+            onChange={(value) =>
+              onChange(
+                "timezone",
+                value,
+              )
+            }
+          />
 
-            <Input
-              id="timezone"
-              defaultValue={companyProfile.timezone}
-            />
-          </div>
+          <Field
+            id="currency"
+            label="Currency"
+            value={company.currency}
+            onChange={(value) =>
+              onChange(
+                "currency",
+                value,
+              )
+            }
+          />
 
-          <div className="space-y-2">
-            <Label htmlFor="currency">
-              Currency
-            </Label>
-
-            <Input
-              id="currency"
-              defaultValue={companyProfile.currency}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="financialYear">
-              Financial Year
-            </Label>
-
-            <Input
-              id="financialYear"
-              defaultValue={companyProfile.financialYear}
-            />
-          </div>
+          <Field
+            id="financialYear"
+            label="Financial Year"
+            value={
+              company.financialYear
+            }
+            onChange={(value) =>
+              onChange(
+                "financialYear",
+                value,
+              )
+            }
+          />
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>
+        {label}
+      </Label>
+
+      <Input
+        id={id}
+        value={value}
+        onChange={(event) =>
+          onChange(
+            event.target.value,
+          )
+        }
+      />
+    </div>
   );
 }

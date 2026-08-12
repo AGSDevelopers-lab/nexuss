@@ -1,98 +1,131 @@
+"use client";
+
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 
-import { companyProfile } from "../constants/company";
+import type { CompanyProfile } from "../types/company";
 
-export function RegistrationForm() {
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle>
-                    Registration Details
-                </CardTitle>
+interface RegistrationFormProps {
+  company: CompanyProfile;
 
-                <CardDescription>
-                    Government registrations and statutory identifiers.
-                </CardDescription>
-            </CardHeader>
+  onChange: (
+    field: keyof CompanyProfile,
+    value: string,
+  ) => void;
+}
 
-            <CardContent>
-                <div className="grid gap-6 md:grid-cols-2">
+export function RegistrationForm({
+  company,
+  onChange,
+}: RegistrationFormProps) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          Registration Details
+        </CardTitle>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="cin">
-                            CIN Number
-                        </Label>
+        <CardDescription>
+          Government registrations and statutory identifiers.
+        </CardDescription>
+      </CardHeader>
 
-                        <Input
-                            id="cin"
-                            defaultValue={companyProfile.cin}
-                        />
-                    </div>
+      <CardContent>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Field
+            id="cin"
+            label="CIN Number"
+            value={company.cin}
+            onChange={(value) =>
+              onChange("cin", value)
+            }
+          />
 
-                    <div className="space-y-2">
-                        <Label htmlFor="gstin">
-                            GSTIN
-                        </Label>
+          <Field
+            id="gst"
+            label="GSTIN"
+            value={company.gst}
+            onChange={(value) =>
+              onChange("gst", value)
+            }
+          />
 
-                        <Input
-                            id="gstin"
-                            defaultValue={companyProfile.gst}
-                        />
-                    </div>
+          <Field
+            id="pan"
+            label="PAN Number"
+            value={company.pan}
+            onChange={(value) =>
+              onChange("pan", value)
+            }
+          />
 
-                    <div className="space-y-2">
-                        <Label htmlFor="pan">
-                            PAN Number
-                        </Label>
+          <Field
+            id="pfRegistration"
+            label="PF Registration"
+            value={
+              company.pfRegistration
+            }
+            onChange={(value) =>
+              onChange(
+                "pfRegistration",
+                value,
+              )
+            }
+          />
 
-                        <Input
-                            id="pan"
-                            defaultValue={companyProfile.pan}
-                        />
-                    </div>
+          <Field
+            id="esiRegistration"
+            label="ESI Registration"
+            value={
+              company.esiRegistration
+            }
+            onChange={(value) =>
+              onChange(
+                "esiRegistration",
+                value,
+              )
+            }
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
-                    <div className="space-y-2">
-                        <Label htmlFor="pf">
-                            PF Registration
-                        </Label>
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>
+        {label}
+      </Label>
 
-                        <Input
-                            id="pf"
-                            defaultValue={companyProfile.pfRegistration}
-                        />
-                    </div>
-
-                    <div className="space-y-2 md:col-span-2">
-                        <Label htmlFor="esi">
-                            ESI Registration
-                        </Label>
-
-                        <Input
-                            id="esi"
-                            defaultValue={companyProfile.esiRegistration}
-                        />
-                    </div>
-
-                </div>
-                <div className="flex justify-end gap-3">
-                    <Button variant="outline">
-                        Cancel
-                    </Button>
-                    <Button>
-                        Save Changes
-                    </Button>
-                </div>
-            </CardContent>
-        </Card>
-    );
+      <Input
+        id={id}
+        value={value}
+        onChange={(event) =>
+          onChange(
+            event.target.value,
+          )
+        }
+      />
+    </div>
+  );
 }

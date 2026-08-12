@@ -4,6 +4,11 @@ export type EmployeeStatus =
   | "Probation"
   | "Notice Period";
 
+export type EmploymentType =
+  | "Full Time"
+  | "Part Time"
+  | "Contract";
+
 export interface Employee {
   id: string;
 
@@ -21,10 +26,7 @@ export interface Employee {
 
   manager: string;
 
-  employmentType:
-    | "Full Time"
-    | "Part Time"
-    | "Contract";
+  employmentType: EmploymentType;
 
   workLocation: string;
 

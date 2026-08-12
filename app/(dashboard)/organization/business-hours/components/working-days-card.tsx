@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardContent,
@@ -9,8 +11,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
-import { businessHours } from "../constants/business-hours";
-
 const DAYS = [
   "Monday",
   "Tuesday",
@@ -21,11 +21,25 @@ const DAYS = [
   "Sunday",
 ];
 
-export function WorkingDaysCard() {
+interface WorkingDaysCardProps {
+  workingDays: string[];
+
+  onChange: (
+    day: string,
+    checked: boolean,
+  ) => void;
+}
+
+export function WorkingDaysCard({
+  workingDays,
+  onChange,
+}: WorkingDaysCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Working Days</CardTitle>
+        <CardTitle>
+          Working Days
+        </CardTitle>
 
         <CardDescription>
           Select the days employees are expected to work.
@@ -33,26 +47,46 @@ export function WorkingDaysCard() {
       </CardHeader>
 
       <CardContent>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {DAYS.map((day) => (
-            <div
-              key={day}
-              className="flex items-center space-x-3 rounded-lg border p-4"
-            >
-              <Checkbox
-                id={day}
-                defaultChecked={businessHours.workingDays.includes(day)}
-              />
+        <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
+          {DAYS.map((day) => {
+            const checked =
+              workingDays.includes(day);
 
-              <Label
-                htmlFor={day}
-                className="cursor-pointer font-medium"
+            return (
+              <label
+                key={day}
+                htmlFor={`working-day-${day}`}
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-3 transition-colors hover:bg-muted/50"
               >
-                {day}
-              </Label>
-            </div>
-          ))}
+                <Checkbox
+                  id={`working-day-${day}`}
+                  checked={checked}
+                  onCheckedChange={(value) =>
+                    onChange(
+                      day,
+                      value === true,
+                    )
+                  }
+                />
+
+                <Label
+                  htmlFor={`working-day-${day}`}
+                  className="cursor-pointer text-sm font-medium"
+                >
+                  {day.slice(0, 3)}
+                </Label>
+              </label>
+            );
+          })}
         </div>
+
+        <p className="mt-3 text-xs text-muted-foreground">
+          {workingDays.length} working{" "}
+          {workingDays.length === 1
+            ? "day"
+            : "days"}{" "}
+          configured.
+        </p>
       </CardContent>
     </Card>
   );

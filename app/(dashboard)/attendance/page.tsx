@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import {
   AttendanceDetailsDialog,
+  AttendanceDialog,
   AttendanceHeader,
   AttendanceHeatmap,
   AttendanceOverview,
@@ -12,18 +13,30 @@ import {
   AttendanceToolbar,
 } from "./components";
 
-import { attendanceRecords } from "./constants/attendance";
+import { attendanceRecords as initialAttendanceRecords } from "./constants/attendance";
 
-import type { AttendanceRecord } from "./types/attendance";
+import type {
+  AttendanceRecord,
+} from "./types/attendance";
 
 export default function AttendancePage() {
-  /* --------------------------------
-     Filters
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Attendance data
+  // ---------------------------------------------------------------------------
+
+  const [records, setRecords] =
+    useState<AttendanceRecord[]>(
+      initialAttendanceRecords,
+    );
+
+  // ---------------------------------------------------------------------------
+  // Filters
+  // ---------------------------------------------------------------------------
 
   const [search, setSearch] = useState("");
 
-  const [period, setPeriod] = useState("today");
+  const [period, setPeriod] =
+    useState("today");
 
   const [department, setDepartment] =
     useState("All Departments");
@@ -34,9 +47,9 @@ export default function AttendancePage() {
   const [status, setStatus] =
     useState("All Status");
 
-  /* --------------------------------
-     Dialog state
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Dialog state
+  // ---------------------------------------------------------------------------
 
   const [selectedRecord, setSelectedRecord] =
     useState<AttendanceRecord | null>(null);
@@ -50,16 +63,15 @@ export default function AttendancePage() {
   const [attendanceDialogOpen, setAttendanceDialogOpen] =
     useState(false);
 
-  /* --------------------------------
-     Filtered records
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Filtered records
+  // ---------------------------------------------------------------------------
 
   const filteredRecords = useMemo(() => {
-    const searchValue = search
-      .toLowerCase()
-      .trim();
+    const searchValue =
+      search.toLowerCase().trim();
 
-    return attendanceRecords.filter((record) => {
+    return records.filter((record) => {
       const matchesSearch =
         !searchValue ||
         record.employeeName
@@ -84,13 +96,9 @@ export default function AttendancePage() {
         status === "All Status" ||
         record.status === status;
 
-      /*
-       * Period filtering can later be connected
-       * to real attendance dates from the backend.
-       *
-       * For now the mock records represent the
-       * current attendance dataset.
-       */
+      // The mock dataset currently represents one
+      // attendance period, so this remains true.
+      // This can later be replaced by real date filtering.
       const matchesPeriod = true;
 
       return (
@@ -102,6 +110,7 @@ export default function AttendancePage() {
       );
     });
   }, [
+    records,
     search,
     period,
     department,
@@ -109,35 +118,32 @@ export default function AttendancePage() {
     status,
   ]);
 
-  /* --------------------------------
-     Summary calculations
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Summary calculations
+  // ---------------------------------------------------------------------------
 
-  const present = attendanceRecords.filter(
+  const present = records.filter(
     (record) =>
       record.status === "Present",
   ).length;
 
-  const late = attendanceRecords.filter(
+  const late = records.filter(
     (record) =>
       record.status === "Late",
   ).length;
 
-  const onLeave = attendanceRecords.filter(
+  const onLeave = records.filter(
     (record) =>
       record.status === "On Leave",
   ).length;
 
-  const absent = attendanceRecords.filter(
+  const absent = records.filter(
     (record) =>
       record.status === "Absent",
   ).length;
 
   const totalEmployees =
-    present +
-    late +
-    onLeave +
-    absent;
+    records.length;
 
   const attendancePercentage =
     totalEmployees > 0
@@ -148,12 +154,8 @@ export default function AttendancePage() {
         )
       : 0;
 
-  /* --------------------------------
-     Overtime calculation
-  -------------------------------- */
-
   const overtimeHours =
-    attendanceRecords.reduce(
+    records.reduce(
       (total, record) => {
         if (
           !record.overtimeHours ||
@@ -162,23 +164,18 @@ export default function AttendancePage() {
           return total;
         }
 
-        /*
-         * Supports values such as:
-         * "01h 30m"
-         * "02h 00m"
-         * "00h 00m"
-         */
-
         const match =
           record.overtimeHours.match(
-            /(\d+(?:\.\d+)?)h(?:\s*(\d+)m)?/i,
+            /(\d+)h(?:\s*(\d+)m)?/i,
           );
 
         if (!match) {
           return total;
         }
 
-        const hours = Number(match[1] ?? 0);
+        const hours = Number(
+          match[1] ?? 0,
+        );
 
         const minutes = Number(
           match[2] ?? 0,
@@ -193,9 +190,9 @@ export default function AttendancePage() {
       0,
     );
 
-  /* --------------------------------
-     Export
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Export
+  // ---------------------------------------------------------------------------
 
   const handleExport = () => {
     const headers = [
@@ -269,18 +266,18 @@ export default function AttendancePage() {
     URL.revokeObjectURL(url);
   };
 
-  /* --------------------------------
-     Create attendance
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Create
+  // ---------------------------------------------------------------------------
 
   const handleMarkAttendance = () => {
     setEditingRecord(null);
     setAttendanceDialogOpen(true);
   };
 
-  /* --------------------------------
-     View
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // View
+  // ---------------------------------------------------------------------------
 
   const handleView = (
     record: AttendanceRecord,
@@ -289,9 +286,9 @@ export default function AttendancePage() {
     setDetailsOpen(true);
   };
 
-  /* --------------------------------
-     Edit
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Edit
+  // ---------------------------------------------------------------------------
 
   const handleEdit = (
     record: AttendanceRecord,
@@ -300,44 +297,117 @@ export default function AttendancePage() {
     setAttendanceDialogOpen(true);
   };
 
-  /* --------------------------------
-     Delete
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Save
+  // ---------------------------------------------------------------------------
+
+  const handleSaveAttendance = (
+    updatedRecord: AttendanceRecord,
+  ) => {
+    setRecords((currentRecords) => {
+      const exists = currentRecords.some(
+        (record) =>
+          record.id === updatedRecord.id,
+      );
+
+      if (exists) {
+        return currentRecords.map(
+          (record) =>
+            record.id ===
+            updatedRecord.id
+              ? updatedRecord
+              : record,
+        );
+      }
+
+      return [
+        ...currentRecords,
+        updatedRecord,
+      ];
+    });
+
+    // Keep the currently opened details dialog
+    // synchronized with the edited record.
+    setSelectedRecord((current) =>
+      current?.id === updatedRecord.id
+        ? updatedRecord
+        : current,
+    );
+
+    setEditingRecord(null);
+    setAttendanceDialogOpen(false);
+  };
+
+  // ---------------------------------------------------------------------------
+  // Delete
+  // ---------------------------------------------------------------------------
 
   const handleDelete = (
     record: AttendanceRecord,
   ) => {
-    console.log(
-      "Delete attendance record:",
-      record.id,
+    const confirmed =
+      window.confirm(
+        `Delete the attendance record for ${record.employeeName}?\n\nThis action cannot be undone.`,
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setRecords((currentRecords) =>
+      currentRecords.filter(
+        (item) =>
+          item.id !== record.id,
+      ),
     );
 
-    /*
-     * Backend/API deletion will be connected here.
-     */
+    if (
+      selectedRecord?.id === record.id
+    ) {
+      setSelectedRecord(null);
+      setDetailsOpen(false);
+    }
+
+    if (
+      editingRecord?.id === record.id
+    ) {
+      setEditingRecord(null);
+      setAttendanceDialogOpen(false);
+    }
   };
 
-  /* --------------------------------
-     Correction
-  -------------------------------- */
+  // ---------------------------------------------------------------------------
+  // Correction
+  // ---------------------------------------------------------------------------
 
   const handleCorrection = (
     record: AttendanceRecord,
   ) => {
-    console.log(
-      "Request attendance correction:",
-      record.id,
+    setRecords((currentRecords) =>
+      currentRecords.map((item) =>
+        item.id === record.id
+          ? {
+              ...item,
+              correctionStatus:
+                "Pending",
+            }
+          : item,
+      ),
     );
 
-    /*
-     * Correction workflow will be connected here.
-     */
+    setSelectedRecord((current) =>
+      current?.id === record.id
+        ? {
+            ...current,
+            correctionStatus:
+              "Pending",
+          }
+        : current,
+    );
   };
 
   return (
     <main className="space-y-7">
-      {/* Header */}
-
       <AttendanceHeader
         title="Attendance"
         description="Monitor employee attendance, working hours, shifts and attendance patterns."
@@ -346,8 +416,6 @@ export default function AttendancePage() {
           handleMarkAttendance
         }
       />
-
-      {/* Summary cards */}
 
       <AttendanceSummary
         present={present}
@@ -361,8 +429,6 @@ export default function AttendancePage() {
           attendancePercentage
         }
       />
-
-      {/* Search + filters */}
 
       <AttendanceToolbar
         search={search}
@@ -379,8 +445,6 @@ export default function AttendancePage() {
         onStatusChange={setStatus}
       />
 
-      {/* Overview */}
-
       <AttendanceOverview
         present={present}
         late={late}
@@ -391,21 +455,17 @@ export default function AttendancePage() {
         }
       />
 
-      {/* Attendance table */}
-
       <AttendanceTable
         records={filteredRecords}
         onView={handleView}
         onEdit={handleEdit}
         onDelete={handleDelete}
-        onCorrection={handleCorrection}
+        onCorrection={
+          handleCorrection
+        }
       />
 
-      {/* Weekly heatmap */}
-
       <AttendanceHeatmap />
-
-      {/* Attendance details */}
 
       <AttendanceDetailsDialog
         record={selectedRecord}
@@ -413,18 +473,18 @@ export default function AttendancePage() {
         onOpenChange={setDetailsOpen}
       />
 
-      {/*
-        AttendanceDialog should be rendered here.
+      <AttendanceDialog
+        open={attendanceDialogOpen}
+        onOpenChange={(open) => {
+          setAttendanceDialogOpen(open);
 
-        If your current AttendanceDialog is still
-        the old uncontrolled version, use:
-
-        <AttendanceDialog />
-
-        Once we convert it to a controlled dialog,
-        use editingRecord and attendanceDialogOpen
-        here.
-      */}
+          if (!open) {
+            setEditingRecord(null);
+          }
+        }}
+        record={editingRecord}
+        onSave={handleSaveAttendance}
+      />
     </main>
   );
 }

@@ -16,4 +16,12 @@ export interface Department {
   location: string;
 
   status: DepartmentStatus;
+
+  assignedProjects: number;
+
+  budget: number;
+
+  spent: number;
+
+  performance: number;
 }

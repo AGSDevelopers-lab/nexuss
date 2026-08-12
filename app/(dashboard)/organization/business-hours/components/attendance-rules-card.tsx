@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardContent,
@@ -9,13 +11,35 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { businessHours } from "../constants/business-hours";
+interface AttendanceRulesCardProps {
+  gracePeriod: number;
+  minimumWorkingHours: number;
+  halfDayThreshold: number;
+  maximumOvertime: number;
 
-export function AttendanceRulesCard() {
+  onChange: (
+    field:
+      | "gracePeriod"
+      | "minimumWorkingHours"
+      | "halfDayThreshold"
+      | "maximumOvertime",
+    value: number,
+  ) => void;
+}
+
+export function AttendanceRulesCard({
+  gracePeriod,
+  minimumWorkingHours,
+  halfDayThreshold,
+  maximumOvertime,
+  onChange,
+}: AttendanceRulesCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Attendance Rules</CardTitle>
+        <CardTitle>
+          Attendance Rules
+        </CardTitle>
 
         <CardDescription>
           Configure attendance thresholds and overtime rules.
@@ -23,60 +47,104 @@ export function AttendanceRulesCard() {
       </CardHeader>
 
       <CardContent>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="gracePeriod">
-              Grace Period (Minutes)
-            </Label>
+        <div className="grid max-w-4xl gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <NumberField
+            id="gracePeriod"
+            label="Grace Period (Minutes)"
+            value={gracePeriod}
+            min={0}
+            onChange={(value) =>
+              onChange(
+                "gracePeriod",
+                value,
+              )
+            }
+          />
 
-            <Input
-              id="gracePeriod"
-              type="number"
-              min={0}
-              defaultValue={businessHours.gracePeriod}
-            />
-          </div>
+          <NumberField
+            id="minimumWorkingHours"
+            label="Minimum Working Hours"
+            value={
+              minimumWorkingHours
+            }
+            min={1}
+            onChange={(value) =>
+              onChange(
+                "minimumWorkingHours",
+                value,
+              )
+            }
+          />
 
-          <div className="space-y-2">
-            <Label htmlFor="minimumWorkingHours">
-              Minimum Working Hours
-            </Label>
+          <NumberField
+            id="halfDayThreshold"
+            label="Half-Day Threshold (Hours)"
+            value={halfDayThreshold}
+            min={1}
+            onChange={(value) =>
+              onChange(
+                "halfDayThreshold",
+                value,
+              )
+            }
+          />
 
-            <Input
-              id="minimumWorkingHours"
-              type="number"
-              min={1}
-              defaultValue={businessHours.minimumWorkingHours}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="halfDayThreshold">
-              Half-Day Threshold (Hours)
-            </Label>
-
-            <Input
-              id="halfDayThreshold"
-              type="number"
-              min={1}
-              defaultValue={businessHours.halfDayThreshold}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="maximumOvertime">
-              Maximum Overtime (Hours)
-            </Label>
-
-            <Input
-              id="maximumOvertime"
-              type="number"
-              min={0}
-              defaultValue={businessHours.maximumOvertime}
-            />
-          </div>
+          <NumberField
+            id="maximumOvertime"
+            label="Maximum Overtime (Hours)"
+            value={maximumOvertime}
+            min={0}
+            onChange={(value) =>
+              onChange(
+                "maximumOvertime",
+                value,
+              )
+            }
+          />
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function NumberField({
+  id,
+  label,
+  value,
+  min,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  onChange: (
+    value: number,
+  ) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>
+        {label}
+      </Label>
+
+      <Input
+        id={id}
+        type="number"
+        min={min}
+        value={value}
+        onChange={(event) => {
+          const parsed = Number(
+            event.target.value,
+          );
+
+          onChange(
+            Number.isFinite(parsed)
+              ? parsed
+              : 0,
+          );
+        }}
+      />
+    </div>
   );
 }
