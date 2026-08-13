@@ -15,28 +15,33 @@ export function AttendanceModesCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Attendance Modes</CardTitle>
+        <CardTitle>
+          Attendance Modes
+        </CardTitle>
 
         <CardDescription>
           Choose how employees are allowed to mark attendance.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4">
         <div className="flex items-center justify-between rounded-lg border p-4">
           <div className="space-y-1">
-            <Label htmlFor="biometric">
-              Biometric Attendance
+            <Label htmlFor="biometricMandatory">
+              Biometric Mandatory
             </Label>
 
             <p className="text-sm text-muted-foreground">
-              Allow attendance using biometric devices.
+              Require all employees to use biometric verification
+              when marking attendance.
             </p>
           </div>
 
           <Switch
-            id="biometric"
-            defaultChecked={attendancePolicy.biometric}
+            id="biometricMandatory"
+            defaultChecked={
+              attendancePolicy.biometricMandatory
+            }
           />
         </div>
 
@@ -47,13 +52,15 @@ export function AttendanceModesCard() {
             </Label>
 
             <p className="text-sm text-muted-foreground">
-              Employees can check in from the mobile application.
+              Allow employees to check in from the mobile application.
             </p>
           </div>
 
           <Switch
             id="mobileAttendance"
-            defaultChecked={attendancePolicy.mobileAttendance}
+            defaultChecked={
+              attendancePolicy.mobileAttendance
+            }
           />
         </div>
 
@@ -64,13 +71,15 @@ export function AttendanceModesCard() {
             </Label>
 
             <p className="text-sm text-muted-foreground">
-              Allow attendance through the web portal.
+              Allow employees to mark attendance through the web portal.
             </p>
           </div>
 
           <Switch
             id="webAttendance"
-            defaultChecked={attendancePolicy.webAttendance}
+            defaultChecked={
+              attendancePolicy.webAttendance
+            }
           />
         </div>
 
@@ -81,13 +90,15 @@ export function AttendanceModesCard() {
             </Label>
 
             <p className="text-sm text-muted-foreground">
-              HR/Admin can manually mark attendance.
+              Allow HR and administrators to manually record attendance.
             </p>
           </div>
 
           <Switch
             id="manualAttendance"
-            defaultChecked={attendancePolicy.manualAttendance}
+            defaultChecked={
+              attendancePolicy.manualAttendance
+            }
           />
         </div>
       </CardContent>

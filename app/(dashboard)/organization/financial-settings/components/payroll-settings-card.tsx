@@ -8,6 +8,7 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
 import {
   Select,
   SelectContent,
@@ -25,7 +26,8 @@ export function PayrollSettingsCard() {
         <CardTitle>Payroll Configuration</CardTitle>
 
         <CardDescription>
-          Configure payroll cycles, salary credit dates and overtime calculations.
+          Configure payroll cycles, salary credit dates, processing
+          cutoffs and overtime calculations.
         </CardDescription>
       </CardHeader>
 
@@ -99,16 +101,40 @@ export function PayrollSettingsCard() {
             max={31}
             defaultValue={financialSettings.salaryCreditDay}
           />
+
+          <p className="text-xs text-muted-foreground">
+            Expected day employees receive their salary.
+          </p>
         </div>
 
-        <div className="space-y-2 md:col-span-2">
+        <div className="space-y-2">
+          <Label>Payroll Cutoff Day</Label>
+
+          <Input
+            type="number"
+            min={1}
+            max={31}
+            defaultValue={financialSettings.payrollCutoffDay}
+          />
+
+          <p className="text-xs text-muted-foreground">
+            Last day for payroll inputs and attendance adjustments.
+          </p>
+        </div>
+
+        <div className="space-y-2">
           <Label>Overtime Multiplier</Label>
 
           <Input
             type="number"
+            min={1}
             step="0.5"
             defaultValue={financialSettings.overtimeMultiplier}
           />
+
+          <p className="text-xs text-muted-foreground">
+            Multiplier applied to eligible overtime hours.
+          </p>
         </div>
       </CardContent>
     </Card>

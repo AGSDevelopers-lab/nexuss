@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -19,6 +20,9 @@ import {
 } from "./constants/employees";
 
 import type { Employee } from "./types/employee";
+
+const STORAGE_KEY =
+  "amrut-admin-employees";
 
 export default function EmployeesPage() {
   const [employeeList, setEmployeeList] =
@@ -52,12 +56,43 @@ export default function EmployeesPage() {
   const [employeeDialogOpen, setEmployeeDialogOpen] =
     useState(false);
 
+  useEffect(() => {
+    try {
+      const stored =
+        window.localStorage.getItem(
+          STORAGE_KEY,
+        );
+
+      if (!stored) {
+        return;
+      }
+
+      const parsed =
+        JSON.parse(
+          stored,
+        ) as Employee[];
+
+      if (Array.isArray(parsed)) {
+        setEmployeeList(parsed);
+      }
+    } catch {
+      window.localStorage.removeItem(
+        STORAGE_KEY,
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(employeeList),
+    );
+  }, [employeeList]);
+
   const filteredEmployees =
     useMemo(() => {
       const query =
-        search
-          .toLowerCase()
-          .trim();
+        search.toLowerCase().trim();
 
       return employeeList.filter(
         (employee) => {
@@ -96,8 +131,7 @@ export default function EmployeesPage() {
 
           const matchesStatus =
             status === "All Status" ||
-            employee.status ===
-              status;
+            employee.status === status;
 
           return (
             matchesSearch &&
@@ -127,7 +161,8 @@ export default function EmployeesPage() {
   const probationEmployees =
     employeeList.filter(
       (employee) =>
-        employee.status === "Probation",
+        employee.status ===
+        "Probation",
     ).length;
 
   const noticeEmployees =
@@ -222,7 +257,8 @@ export default function EmployeesPage() {
       (currentEmployees) =>
         currentEmployees.filter(
           (item) =>
-            item.id !== employee.id,
+            item.id !==
+            employee.id,
         ),
     );
 
@@ -239,16 +275,15 @@ export default function EmployeesPage() {
       employee.id
     ) {
       setEditingEmployee(null);
-      setEmployeeDialogOpen(
-        false,
-      );
+      setEmployeeDialogOpen(false);
     }
   };
 
   const handleStatusChange = (
     employee: Employee,
   ) => {
-    const nextStatus: Employee["status"] =
+    const nextStatus:
+      Employee["status"] =
       employee.status === "Active"
         ? "Inactive"
         : "Active";
@@ -257,7 +292,8 @@ export default function EmployeesPage() {
       (currentEmployees) =>
         currentEmployees.map(
           (item) =>
-            item.id === employee.id
+            item.id ===
+              employee.id
               ? {
                   ...item,
                   status:
@@ -269,7 +305,8 @@ export default function EmployeesPage() {
 
     setSelectedEmployee(
       (current) =>
-        current?.id === employee.id
+        current?.id ===
+        employee.id
           ? {
               ...current,
               status:
@@ -283,7 +320,7 @@ export default function EmployeesPage() {
     <main className="space-y-7">
       <EmployeeHeader
         title="Employees"
-        description="Manage employee records, employment information and reporting structure."
+        description="Manage complete employee profiles, employment information, workforce history and assigned resources."
         onAddEmployee={
           handleAddEmployee
         }
@@ -315,9 +352,7 @@ export default function EmployeesPage() {
       />
 
       <EmployeeTable
-        employees={
-          filteredEmployees
-        }
+        employees={filteredEmployees}
         onView={handleView}
         onEdit={handleEdit}
         onDelete={handleDelete}
@@ -329,21 +364,19 @@ export default function EmployeesPage() {
       <EmployeeDetailsSheet
         employee={selectedEmployee}
         open={detailsOpen}
-        onOpenChange={setDetailsOpen}
+        onOpenChange={
+          setDetailsOpen
+        }
       />
 
       <EmployeeDialog
         employee={editingEmployee}
         open={employeeDialogOpen}
         onOpenChange={(open) => {
-          setEmployeeDialogOpen(
-            open,
-          );
+          setEmployeeDialogOpen(open);
 
           if (!open) {
-            setEditingEmployee(
-              null,
-            );
+            setEditingEmployee(null);
           }
         }}
         onSave={handleSave}

@@ -1,16 +1,19 @@
 export interface PermissionGroup {
   title: string;
+  description: string;
   permissions: string[];
 }
 
 export const permissionGroups: PermissionGroup[] = [
   {
     title: "Dashboard",
+    description: "Access organization dashboard and analytics.",
     permissions: ["View"],
   },
 
   {
     title: "Employees",
+    description: "Manage employee records and workforce data.",
     permissions: [
       "View",
       "Create",
@@ -22,6 +25,7 @@ export const permissionGroups: PermissionGroup[] = [
 
   {
     title: "Departments",
+    description: "Manage departments and organizational structure.",
     permissions: [
       "View",
       "Create",
@@ -33,6 +37,7 @@ export const permissionGroups: PermissionGroup[] = [
 
   {
     title: "Projects",
+    description: "Manage projects, assignments and project data.",
     permissions: [
       "View",
       "Create",
@@ -45,6 +50,7 @@ export const permissionGroups: PermissionGroup[] = [
 
   {
     title: "Tasks",
+    description: "Manage tasks and task assignments.",
     permissions: [
       "View",
       "Create",
@@ -57,6 +63,7 @@ export const permissionGroups: PermissionGroup[] = [
 
   {
     title: "Attendance",
+    description: "Manage attendance records and approvals.",
     permissions: [
       "View",
       "Approve",
@@ -66,6 +73,7 @@ export const permissionGroups: PermissionGroup[] = [
 
   {
     title: "Leave",
+    description: "Manage leave requests and approvals.",
     permissions: [
       "View",
       "Approve",
@@ -76,6 +84,7 @@ export const permissionGroups: PermissionGroup[] = [
 
   {
     title: "Reports",
+    description: "Access and generate organization reports.",
     permissions: [
       "View",
       "Create",
@@ -85,6 +94,7 @@ export const permissionGroups: PermissionGroup[] = [
 
   {
     title: "Notifications",
+    description: "Manage organization notifications.",
     permissions: [
       "View",
       "Create",
@@ -94,6 +104,7 @@ export const permissionGroups: PermissionGroup[] = [
 
   {
     title: "Settings",
+    description: "Manage organization configuration and settings.",
     permissions: [
       "View",
       "Edit",

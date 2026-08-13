@@ -1,3 +1,5 @@
+"use client";
+
 import {
   CalendarDays,
   MoreHorizontal,
@@ -6,6 +8,8 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
 import {
   Card,
   CardContent,
@@ -29,7 +33,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { holidays } from "../constants/holidays";
+import type { Holiday } from "../types/holiday";
+
+interface HolidaysTableProps {
+  holidays: Holiday[];
+
+  onEdit: (
+    holiday: Holiday,
+  ) => void;
+
+  onDelete: (
+    holiday: Holiday,
+  ) => void;
+}
 
 const typeVariant = {
   Public: "default",
@@ -38,85 +54,185 @@ const typeVariant = {
   Company: "destructive",
 } as const;
 
-export function HolidaysTable() {
+export function HolidaysTable({
+  holidays,
+  onEdit,
+  onDelete,
+}: HolidaysTableProps) {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Holiday List</CardTitle>
+      <CardHeader className="pb-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <CardTitle>
+              Holiday List
+            </CardTitle>
+
+            <p className="mt-1 text-sm text-muted-foreground">
+              Organization-wide holidays and observances.
+            </p>
+          </div>
+
+          <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium">
+            {holidays.length}{" "}
+            {holidays.length === 1
+              ? "holiday"
+              : "holidays"}
+          </span>
+        </div>
       </CardHeader>
 
-      <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Holiday</TableHead>
-              <TableHead>Day</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Region</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="w-16 text-right">
-                Actions
-              </TableHead>
-            </TableRow>
-          </TableHeader>
+      <CardContent className="overflow-x-auto p-0">
+        {holidays.length === 0 ? (
+          <div className="p-10 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+              <CalendarDays className="h-5 w-5 text-muted-foreground" />
+            </div>
 
-          <TableBody>
-            {holidays.map((holiday) => (
-              <TableRow key={holiday.id}>
-                <TableCell className="font-medium whitespace-nowrap">
-                  {holiday.date}
-                </TableCell>
+            <p className="mt-3 font-medium">
+              No holidays found
+            </p>
 
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                      <CalendarDays className="h-4 w-4 text-primary" />
-                    </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Try changing your search or filters.
+            </p>
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-6">
+                  Date
+                </TableHead>
 
-                    <span>{holiday.name}</span>
-                  </div>
-                </TableCell>
+                <TableHead>
+                  Holiday
+                </TableHead>
 
-                <TableCell>{holiday.day}</TableCell>
+                <TableHead>
+                  Day
+                </TableHead>
 
-                <TableCell>
-                  <Badge variant={typeVariant[holiday.type]}>
-                    {holiday.type}
-                  </Badge>
-                </TableCell>
+                <TableHead>
+                  Type
+                </TableHead>
 
-                <TableCell>{holiday.region}</TableCell>
+                <TableHead>
+                  Region
+                </TableHead>
 
-                <TableCell>
-                  <Badge variant="secondary">
-                    {holiday.status}
-                  </Badge>
-                </TableCell>
+                <TableHead>
+                  Status
+                </TableHead>
 
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger>
-                        <MoreHorizontal className="h-4 w-4" />
-                    </DropdownMenuTrigger>
-
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        Edit
-                      </DropdownMenuItem>
-
-                      <DropdownMenuItem className="text-destructive">
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
+                <TableHead className="pr-6 text-right">
+                  Actions
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+
+            <TableBody>
+              {holidays.map(
+                (holiday) => (
+                  <TableRow
+                    key={holiday.id}
+                  >
+                    <TableCell className="whitespace-nowrap pl-6 font-medium">
+                      {holiday.date}
+                    </TableCell>
+
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                          <CalendarDays className="h-4 w-4 text-primary" />
+                        </div>
+
+                        <span className="font-medium">
+                          {holiday.name}
+                        </span>
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="whitespace-nowrap">
+                      {holiday.day}
+                    </TableCell>
+
+                    <TableCell>
+                      <Badge
+                        variant={
+                          typeVariant[
+                            holiday.type
+                          ]
+                        }
+                      >
+                        {holiday.type}
+                      </Badge>
+                    </TableCell>
+
+                    <TableCell className="whitespace-nowrap">
+                      {holiday.region}
+                    </TableCell>
+
+                    <TableCell>
+                      <Badge
+                        variant={
+                          holiday.status ===
+                          "Active"
+                            ? "default"
+                            : "secondary"
+                        }
+                      >
+                        {holiday.status}
+                      </Badge>
+                    </TableCell>
+
+                    <TableCell className="pr-6 text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Actions for ${holiday.name}`}
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          }
+                        />
+
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() =>
+                              onEdit(
+                                holiday,
+                              )
+                            }
+                          >
+                            <Pencil className="mr-2 h-4 w-4" />
+                            Edit Holiday
+                          </DropdownMenuItem>
+
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onClick={() =>
+                              onDelete(
+                                holiday,
+                              )
+                            }
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete Holiday
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ),
+              )}
+            </TableBody>
+          </Table>
+        )}
       </CardContent>
     </Card>
   );

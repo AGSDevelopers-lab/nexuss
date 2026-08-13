@@ -1,15 +1,18 @@
 "use client";
+
 import {
   ChevronsUpDown,
   LogOut,
   Settings,
   UserCircle,
 } from "lucide-react";
+
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,7 +22,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import { User } from "@/types/user";
+
 export function NavUser() {
   // TODO: Replace with Zustand auth store
   const user: User = {
@@ -29,9 +34,12 @@ export function NavUser() {
     avatar: "",
     role: "Administrator",
   };
+
   const userInitials = user.name
     .split(" ")
-    .map((part) => part.charAt(0))
+    .map((part) =>
+      part.charAt(0),
+    )
     .join("")
     .slice(0, 2)
     .toUpperCase();
@@ -45,35 +53,45 @@ export function NavUser() {
               src={user.avatar}
               alt={user.name}
             />
-            <AvatarFallback>{userInitials}</AvatarFallback>
+
+            <AvatarFallback>
+              {userInitials}
+            </AvatarFallback>
           </Avatar>
+
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-medium text-foreground">
               {user.name}
             </span>
+
             <span className="truncate text-xs text-muted-foreground">
               {user.role}
             </span>
           </div>
+
           <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
         </div>
       </DropdownMenuTrigger>
+
       <DropdownMenuContent
         side="top"
         align="start"
         className="w-64 rounded-xl"
       >
-        <DropdownMenuLabel>
-          <div className="flex flex-col space-y-1">
-            <span className="text-sm font-medium">
-              {user.name}
-            </span>
+        {/* User information must be inside a Menu Group */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <div className="flex flex-col space-y-1">
+              <span className="text-sm font-medium">
+                {user.name}
+              </span>
 
-            <span className="text-xs text-muted-foreground">
-              {user.email}
-            </span>
-          </div>
-        </DropdownMenuLabel>
+              <span className="text-xs text-muted-foreground">
+                {user.email}
+              </span>
+            </div>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
 
@@ -82,12 +100,15 @@ export function NavUser() {
             <UserCircle className="mr-2 h-4 w-4" />
             Profile
           </DropdownMenuItem>
+
           <DropdownMenuItem disabled>
             <Settings className="mr-2 h-4 w-4" />
             Settings
           </DropdownMenuItem>
         </DropdownMenuGroup>
+
         <DropdownMenuSeparator />
+
         <DropdownMenuItem className="text-destructive focus:text-destructive">
           <LogOut className="mr-2 h-4 w-4" />
           Sign Out

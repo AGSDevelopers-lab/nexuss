@@ -4,7 +4,9 @@ export const financialSettings: FinancialSettings = {
   currency: "INR",
   financialYear: "April - March",
   payrollCycle: "Monthly",
+
   salaryCreditDay: 30,
+  payrollCutoffDay: 25,
 
   overtimeMultiplier: 1.5,
 
@@ -12,6 +14,12 @@ export const financialSettings: FinancialSettings = {
   employeeStateInsurance: true,
   professionalTax: true,
   gratuity: true,
+  tds: true,
+
+  taxRegime: "New Regime",
+
+  bonusEnabled: true,
+  incentivesEnabled: true,
 
   autoGeneratePayslips: true,
   emailPayslips: true,

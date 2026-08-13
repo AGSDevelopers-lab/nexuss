@@ -16,7 +16,9 @@ export function OvertimeSettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Overtime Settings</CardTitle>
+        <CardTitle>
+          Overtime Settings
+        </CardTitle>
 
         <CardDescription>
           Configure overtime eligibility and calculation thresholds.
@@ -31,18 +33,20 @@ export function OvertimeSettingsCard() {
             </Label>
 
             <p className="text-sm text-muted-foreground">
-              Allow employees to earn overtime after completing their regular
-              working hours.
+              Allow employees to earn overtime after completing their
+              regular working hours.
             </p>
           </div>
 
           <Switch
             id="overtimeEnabled"
-            defaultChecked={attendancePolicy.overtimeEnabled}
+            defaultChecked={
+              attendancePolicy.overtimeEnabled
+            }
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="max-w-md space-y-2">
           <Label htmlFor="overtimeAfterHours">
             Overtime Starts After (Hours)
           </Label>
@@ -51,12 +55,14 @@ export function OvertimeSettingsCard() {
             id="overtimeAfterHours"
             type="number"
             min={1}
-            defaultValue={attendancePolicy.overtimeAfterHours}
+            step="0.5"
+            defaultValue={
+              attendancePolicy.overtimeAfterHours
+            }
           />
 
           <p className="text-xs text-muted-foreground">
-            Employees become eligible for overtime after completing the
-            configured number of working hours.
+            Overtime begins after 9 completed working hours.
           </p>
         </div>
       </CardContent>

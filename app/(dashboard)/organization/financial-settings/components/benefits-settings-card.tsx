@@ -15,26 +15,56 @@ export function BenefitsSettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Employee Benefits</CardTitle>
+        <CardTitle>Employee Benefits & Compensation</CardTitle>
 
         <CardDescription>
-          Configure employee financial benefits.
+          Configure benefits, bonuses and additional compensation components.
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
-        <div className="flex items-center justify-between rounded-lg border p-4">
-          <div className="space-y-1">
-            <Label>Gratuity</Label>
+      <CardContent className="space-y-5">
+        <Setting
+          title="Gratuity"
+          description="Enable gratuity calculations."
+          checked={financialSettings.gratuity}
+        />
 
-            <p className="text-sm text-muted-foreground">
-              Enable gratuity calculations.
-            </p>
-          </div>
+        <Setting
+          title="Bonuses"
+          description="Allow bonuses to be included in payroll processing."
+          checked={financialSettings.bonusEnabled}
+        />
 
-          <Switch defaultChecked={financialSettings.gratuity} />
-        </div>
+        <Setting
+          title="Incentives"
+          description="Allow performance incentives and variable compensation."
+          checked={financialSettings.incentivesEnabled}
+        />
       </CardContent>
     </Card>
+  );
+}
+
+function Setting({
+  title,
+  description,
+  checked,
+}: {
+  title: string;
+  description: string;
+  checked: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between rounded-lg border p-4">
+      <div className="space-y-1">
+        <Label>{title}</Label>
+
+        <p className="text-sm text-muted-foreground">
+          {description}
+        </p>
+      </div>
+
+      <Switch defaultChecked={checked} />
+    </div>
   );
 }

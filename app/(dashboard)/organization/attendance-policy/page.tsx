@@ -12,7 +12,7 @@ export default function AttendancePolicyPage() {
     <main className="space-y-6">
       <AttendancePolicyHeader
         title="Attendance Policy"
-        description="Configure attendance tracking, security and overtime policies."
+        description="Configure attendance tracking, timing rules, security restrictions and overtime policies."
       />
 
       <AttendanceModesCard />

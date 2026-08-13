@@ -18,14 +18,15 @@ export function PayslipSettingsCard() {
         <CardTitle>Payslip Preferences</CardTitle>
 
         <CardDescription>
-          Configure payslip generation and employee notifications.
+          Configure automatic payslip generation and employee delivery.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-5">
         <div className="flex items-center justify-between rounded-lg border p-4">
-          <div>
+          <div className="space-y-1">
             <Label>Auto Generate Payslips</Label>
+
             <p className="text-sm text-muted-foreground">
               Generate payslips automatically after payroll processing.
             </p>
@@ -37,8 +38,9 @@ export function PayslipSettingsCard() {
         </div>
 
         <div className="flex items-center justify-between rounded-lg border p-4">
-          <div>
+          <div className="space-y-1">
             <Label>Email Payslips</Label>
+
             <p className="text-sm text-muted-foreground">
               Send generated payslips to employees via email.
             </p>

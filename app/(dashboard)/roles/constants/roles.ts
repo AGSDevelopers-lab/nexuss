@@ -1,21 +1,36 @@
-import type { Role } from "../types/role";
+import type {
+  Role,
+  RolePermissions,
+} from "../types/role";
+
+function createPermissions(
+  values: Record<string, string[]>,
+): RolePermissions {
+  const result: RolePermissions = {};
+
+  Object.entries(values).forEach(
+    ([module, actions]) => {
+      result[module] = {
+        access: actions.length > 0,
+        actions: [...actions],
+      };
+    },
+  );
+
+  return result;
+}
 
 export const roles: Role[] = [
   {
     id: "1",
-
     name: "Super Admin",
-
     description:
       "Full platform access across all modules.",
-
     type: "System",
-
     users: 2,
-
     status: "Active",
 
-    permissions: {
+    permissions: createPermissions({
       Dashboard: ["View"],
 
       Employees: [
@@ -81,24 +96,19 @@ export const roles: Role[] = [
         "View",
         "Edit",
       ],
-    },
+    }),
   },
 
   {
     id: "2",
-
     name: "HR Manager",
-
     description:
       "Manage employees and HR operations.",
-
     type: "System",
-
     users: 5,
-
     status: "Active",
 
-    permissions: {
+    permissions: createPermissions({
       Dashboard: ["View"],
 
       Employees: [
@@ -136,24 +146,19 @@ export const roles: Role[] = [
         "View",
         "Create",
       ],
-    },
+    }),
   },
 
   {
     id: "3",
-
     name: "Department Manager",
-
     description:
       "Manage department resources and assigned work.",
-
     type: "System",
-
     users: 11,
-
     status: "Active",
 
-    permissions: {
+    permissions: createPermissions({
       Dashboard: ["View"],
 
       Employees: [
@@ -196,24 +201,19 @@ export const roles: Role[] = [
       Notifications: [
         "View",
       ],
-    },
+    }),
   },
 
   {
     id: "4",
-
     name: "Employee",
-
     description:
       "Standard employee access.",
-
     type: "System",
-
     users: 231,
-
     status: "Active",
 
-    permissions: {
+    permissions: createPermissions({
       Dashboard: ["View"],
 
       Employees: [
@@ -240,24 +240,19 @@ export const roles: Role[] = [
       Notifications: [
         "View",
       ],
-    },
+    }),
   },
 
   {
     id: "5",
-
     name: "Project Coordinator",
-
     description:
       "Coordinate projects, assignments and task delivery.",
-
     type: "Custom",
-
     users: 8,
-
     status: "Active",
 
-    permissions: {
+    permissions: createPermissions({
       Dashboard: ["View"],
 
       Projects: [
@@ -285,6 +280,6 @@ export const roles: Role[] = [
         "View",
         "Create",
       ],
-    },
+    }),
   },
 ];

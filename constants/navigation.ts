@@ -4,10 +4,16 @@ import {
   Building2,
   CalendarDays,
   ClipboardCheck,
+  Clock3,
+  FileText,
   FolderKanban,
   LayoutDashboard,
+  ShieldCheck,
   Settings,
   SquareKanban,
+  Users,
+  UserCog,
+  CreditCard,
 } from "lucide-react";
 
 export interface NavigationItem {
@@ -23,6 +29,7 @@ export const navigation: NavigationItem[] = [
     href: "/dashboard",
     icon: LayoutDashboard,
   },
+
   {
     title: "Organization",
     icon: Building2,
@@ -31,41 +38,45 @@ export const navigation: NavigationItem[] = [
         title: "Overview",
         href: "/organization",
         icon: Building2,
+
+        children: [
+          {
+            title: "Company Profile",
+            href: "/organization/company",
+            icon: Building2,
+          },
+          {
+            title: "Business Hours",
+            href: "/organization/business-hours",
+            icon: Clock3,
+          },
+          {
+            title: "Holiday Calendar",
+            href: "/organization/holiday-calendar",
+            icon: CalendarDays,
+          },
+          {
+            title: "Attendance Policy",
+            href: "/organization/attendance-policy",
+            icon: ClipboardCheck,
+          },
+          {
+            title: "Leave Policy",
+            href: "/organization/leave-policy",
+            icon: CalendarDays,
+          },
+          {
+            title: "Financial Settings",
+            href: "/organization/financial-settings",
+            icon: BriefcaseBusiness,
+          },
+        ],
       },
-      {
-        title: "Company Profile",
-        href: "/organization/company",
-        icon: Building2,
-      },
-      {
-        title: "Business Hours",
-        href: "/organization/business-hours",
-        icon: Building2,
-      },
-      {
-        title: "Holiday Calendar",
-        href: "/organization/holiday-calendar",
-        icon: Building2,
-      },
-      {
-        title: "Attendance Policy",
-        href: "/organization/attendance-policy",
-        icon: Building2,
-      },
-      {
-        title: "Leave Policy",
-        href: "/organization/leave-policy",
-        icon: Building2,
-      },
-      {
-        title: "Financial Settings",
-        href: "/organization/financial-settings",
-        icon: Building2,
-      },
+
       {
         title: "Employees",
         href: "/employees",
-        icon: Building2,
+        icon: Users,
       },
       {
         title: "Departments",
@@ -75,15 +86,16 @@ export const navigation: NavigationItem[] = [
       {
         title: "Designations",
         href: "/designations",
-        icon: Building2,
+        icon: UserCog,
       },
       {
         title: "Roles & Permissions",
         href: "/roles",
-        icon: Building2,
+        icon: ShieldCheck,
       },
     ],
   },
+
   {
     title: "Attendance",
     href: "/attendance",
@@ -107,7 +119,7 @@ export const navigation: NavigationItem[] = [
   {
     title: "Reports",
     href: "/reports",
-    icon: BriefcaseBusiness,
+    icon: FileText,
   },
   {
     title: "Notifications",
@@ -118,5 +130,15 @@ export const navigation: NavigationItem[] = [
     title: "Settings",
     href: "/settings",
     icon: Settings,
+  },
+  {
+  title: "Documents",
+  href: "/documents",
+  icon: FileText,
+  },
+  {
+  title: "Subscription & Billing",
+  href: "/subscription",
+  icon: CreditCard,
   },
 ];

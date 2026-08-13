@@ -5,9 +5,7 @@ import {
   useState,
 } from "react";
 
-import {
-  ShieldPlus,
-} from "lucide-react";
+import { ShieldPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -23,77 +21,83 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import {
-  PermissionsMatrix,
-} from "./permissions-matrix";
+import { PermissionsMatrix } from "./permissions-matrix";
 
-import {
-  permissionGroups,
-} from "../constants/permissions";
+import { permissionGroups } from "../constants/permissions";
 
 import type {
   Role,
+  RolePermissions,
   RoleStatus,
 } from "../types/role";
 
 interface RoleDialogProps {
   open: boolean;
-
-  onOpenChange: (
-    open: boolean,
-  ) => void;
-
+  onOpenChange: (open: boolean) => void;
   role?: Role | null;
-
-  onSave: (
-    role: Role,
-  ) => void;
+  onSave: (role: Role) => void;
 }
 
-function createEmptyPermissions() {
-  return permissionGroups.reduce(
-    (result, group) => {
-      result[group.title] = [];
-
-      return result;
-    },
-    {} as Record<string, string[]>,
-  );
+function createEmptyPermissions(): RolePermissions {
+  return Object.fromEntries(
+    permissionGroups.map((group) => [
+      group.title,
+      {
+        access: false,
+        actions: [],
+      },
+    ]),
+  ) as RolePermissions;
 }
 
 function clonePermissions(
-  source: Record<
-    string,
-    string[]
-  >,
-) {
+  source: RolePermissions,
+): RolePermissions {
   return Object.fromEntries(
     Object.entries(source).map(
-      ([module, actions]) => [
+      ([module, permission]) => [
         module,
-        [...actions],
+        {
+          access: permission.access,
+          actions: [...permission.actions],
+        },
       ],
     ),
+  ) as RolePermissions;
+}
+
+function createPreset(
+  values: Record<string, string[]>,
+): RolePermissions {
+  const result =
+    createEmptyPermissions();
+
+  Object.entries(values).forEach(
+    ([module, actions]) => {
+      result[module] = {
+        access: actions.length > 0,
+        actions: [...actions],
+      };
+    },
   );
+
+  return result;
 }
 
 function createEmployeePreset() {
-  return {
+  return createPreset({
     Dashboard: ["View"],
     Employees: ["View"],
     Projects: ["View"],
-    Tasks: [
-      "View",
-      "Edit",
-    ],
+    Tasks: ["View", "Edit"],
     Attendance: ["View"],
     Leave: ["View"],
     Notifications: ["View"],
-  };
+  });
 }
 
 function createManagerPreset() {
-  return {
+  return createPreset({
     Dashboard: ["View"],
     Employees: [
       "View",
@@ -128,14 +132,12 @@ function createManagerPreset() {
       "View",
       "Export",
     ],
-    Notifications: [
-      "View",
-    ],
-  };
+    Notifications: ["View"],
+  });
 }
 
 function createHrPreset() {
-  return {
+  return createPreset({
     Dashboard: ["View"],
     Employees: [
       "View",
@@ -167,7 +169,7 @@ function createHrPreset() {
       "View",
       "Create",
     ],
-  };
+  });
 }
 
 export function RoleDialog({
@@ -176,8 +178,7 @@ export function RoleDialog({
   role,
   onSave,
 }: RoleDialogProps) {
-  const isEditing =
-    Boolean(role);
+  const isEditing = Boolean(role);
 
   const [name, setName] =
     useState("");
@@ -186,41 +187,36 @@ export function RoleDialog({
     useState("");
 
   const [status, setStatus] =
-    useState<RoleStatus>(
-      "Active",
-    );
+    useState<RoleStatus>("Active");
 
   const [permissions, setPermissions] =
-    useState<
-      Record<
-        string,
-        string[]
-      >
-    >(createEmptyPermissions);
+    useState<RolePermissions>(
+      createEmptyPermissions,
+    );
 
   useEffect(() => {
+    if (!open) {
+      return;
+    }
+
     if (role) {
       setName(role.name);
-
-      setDescription(
-        role.description,
-      );
-
+      setDescription(role.description);
       setStatus(role.status);
 
       setPermissions(
-        clonePermissions(
-          role.permissions,
-        ),
+        clonePermissions(role.permissions),
       );
-    } else {
-      setName("");
-      setDescription("");
-      setStatus("Active");
-      setPermissions(
-        createEmptyPermissions(),
-      );
+
+      return;
     }
+
+    setName("");
+    setDescription("");
+    setStatus("Active");
+    setPermissions(
+      createEmptyPermissions(),
+    );
   }, [role, open]);
 
   const handlePermissionChange = (
@@ -228,46 +224,56 @@ export function RoleDialog({
     permission: string,
     checked: boolean,
   ) => {
-    setPermissions(
-      (current) => {
-        const currentPermissions =
-          current[module] ?? [];
-
-        if (checked) {
-          if (
-            currentPermissions.includes(
-              permission,
-            )
-          ) {
-            return current;
-          }
-
-          return {
-            ...current,
-            [module]: [
-              ...currentPermissions,
-              permission,
-            ],
-          };
-        }
-
-        return {
-          ...current,
-          [module]:
-            currentPermissions.filter(
-              (item) =>
-                item !== permission,
-            ),
+    setPermissions((current) => {
+      const currentModule =
+        current[module] ?? {
+          access: false,
+          actions: [],
         };
+
+      const actions =
+        currentModule.actions;
+
+      const nextActions = checked
+        ? actions.includes(permission)
+          ? actions
+          : [...actions, permission]
+        : actions.filter(
+            (item) =>
+              item !== permission,
+          );
+
+      return {
+        ...current,
+
+        [module]: {
+          access:
+            checked ||
+            currentModule.access,
+          actions: nextActions,
+        },
+      };
+    });
+  };
+
+  const handleModuleAccessChange = (
+    module: string,
+    enabled: boolean,
+  ) => {
+    setPermissions((current) => ({
+      ...current,
+
+      [module]: {
+        access: enabled,
+        actions: enabled
+          ? current[module]?.actions ?? []
+          : [],
       },
-    );
+    }));
   };
 
   const applyPreset = (
-    preset: Record<
-      string,
-      string[]
-    >,
+    preset: RolePermissions,
   ) => {
     setPermissions(
       clonePermissions(preset),
@@ -275,7 +281,10 @@ export function RoleDialog({
   };
 
   const handleSave = () => {
-    if (!name.trim()) {
+    const trimmedName =
+      name.trim();
+
+    if (!trimmedName) {
       return;
     }
 
@@ -284,15 +293,14 @@ export function RoleDialog({
         role?.id ??
         `role-${Date.now()}`,
 
-      name: name.trim(),
+      name: trimmedName,
 
       description:
         description.trim() ||
         "Custom organization role.",
 
       type:
-        role?.type ??
-        "Custom",
+        role?.type ?? "Custom",
 
       users:
         role?.users ?? 0,
@@ -300,9 +308,7 @@ export function RoleDialog({
       status,
 
       permissions:
-        clonePermissions(
-          permissions,
-        ),
+        clonePermissions(permissions),
     };
 
     onSave(updatedRole);
@@ -328,7 +334,7 @@ export function RoleDialog({
               </DialogTitle>
 
               <DialogDescription className="mt-1">
-                Define role information and control exactly what users can access.
+                Define role information, module access and action-level permissions.
               </DialogDescription>
             </div>
           </div>
@@ -338,9 +344,7 @@ export function RoleDialog({
           <section className="rounded-xl border bg-muted/20 p-4">
             <div className="grid gap-5 lg:grid-cols-[1fr_2fr_180px]">
               <div className="space-y-2">
-                <Label>
-                  Role Name
-                </Label>
+                <Label>Role Name</Label>
 
                 <Input
                   value={name}
@@ -354,9 +358,7 @@ export function RoleDialog({
               </div>
 
               <div className="space-y-2">
-                <Label>
-                  Description
-                </Label>
+                <Label>Description</Label>
 
                 <Input
                   value={description}
@@ -397,11 +399,11 @@ export function RoleDialog({
           <section className="space-y-3">
             <div>
               <h3 className="font-semibold">
-                Permission Preset
+                Permission Presets
               </h3>
 
               <p className="mt-1 text-sm text-muted-foreground">
-                Start with a common access profile, then customize it below.
+                Start with a common access profile and customize individual permissions below.
               </p>
             </div>
 
@@ -472,11 +474,12 @@ export function RoleDialog({
           </section>
 
           <PermissionsMatrix
-            permissions={
-              permissions
-            }
+            permissions={permissions}
             onChange={
               handlePermissionChange
+            }
+            onModuleAccessChange={
+              handleModuleAccessChange
             }
           />
         </div>

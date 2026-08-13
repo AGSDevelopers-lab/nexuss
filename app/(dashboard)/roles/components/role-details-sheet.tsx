@@ -1,8 +1,10 @@
 "use client";
 
 import {
+  Check,
   Shield,
   Users,
+  X,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -39,15 +41,19 @@ export function RoleDetailsSheet({
   const permissionEntries =
     Object.entries(
       role.permissions,
-    ).filter(
-      ([, actions]) =>
-        actions.length > 0,
     );
+
+  const enabledModules =
+    permissionEntries.filter(
+      ([, permission]) =>
+        permission.access,
+    ).length;
 
   const permissionCount =
     permissionEntries.reduce(
-      (total, [, actions]) =>
-        total + actions.length,
+      (total, [, permission]) =>
+        total +
+        permission.actions.length,
       0,
     );
 
@@ -100,11 +106,11 @@ export function RoleDetailsSheet({
         </SheetHeader>
 
         <div className="space-y-6 px-4 pb-6">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <div className="rounded-lg border p-4">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Users className="h-4 w-4" />
-                Assigned Users
+                Users
               </div>
 
               <p className="mt-2 text-xl font-bold">
@@ -115,7 +121,18 @@ export function RoleDetailsSheet({
             <div className="rounded-lg border p-4">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Shield className="h-4 w-4" />
-                Permissions
+                Modules
+              </div>
+
+              <p className="mt-2 text-xl font-bold">
+                {enabledModules}
+              </p>
+            </div>
+
+            <div className="rounded-lg border p-4">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Check className="h-4 w-4" />
+                Actions
               </div>
 
               <p className="mt-2 text-xl font-bold">
@@ -131,53 +148,66 @@ export function RoleDetailsSheet({
               </h3>
 
               <p className="text-sm text-muted-foreground">
-                Access configured for this role.
+                Module access and action-level permissions configured for this role.
               </p>
             </div>
 
-            {permissionEntries.length ===
-            0 ? (
-              <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-                No permissions assigned.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {permissionEntries.map(
-                  ([module, actions]) => (
-                    <div
-                      key={module}
-                      className="rounded-lg border p-4"
-                    >
-                      <div className="flex items-center justify-between gap-3">
+            <div className="space-y-3">
+              {permissionEntries.map(
+                ([module, permission]) => (
+                  <div
+                    key={module}
+                    className="rounded-lg border p-4"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
                         <p className="font-medium">
                           {module}
                         </p>
 
-                        <span className="text-xs text-muted-foreground">
-                          {
-                            actions.length
-                          }{" "}
-                          actions
-                        </span>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Module access
+                        </p>
                       </div>
 
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {actions.map(
+                      <Badge
+                        variant={
+                          permission.access
+                            ? "default"
+                            : "secondary"
+                        }
+                      >
+                        {permission.access
+                          ? "Enabled"
+                          : "Disabled"}
+                      </Badge>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {permission.actions.length ===
+                      0 ? (
+                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <X className="h-3.5 w-3.5" />
+                          No actions assigned
+                        </span>
+                      ) : (
+                        permission.actions.map(
                           (action) => (
                             <Badge
                               key={action}
                               variant="secondary"
                             >
+                              <Check className="mr-1 h-3 w-3" />
                               {action}
                             </Badge>
                           ),
-                        )}
-                      </div>
+                        )
+                      )}
                     </div>
-                  ),
-                )}
-              </div>
-            )}
+                  </div>
+                ),
+              )}
+            </div>
           </section>
         </div>
       </SheetContent>

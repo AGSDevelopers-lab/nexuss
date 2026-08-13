@@ -15,14 +15,16 @@ export function SecuritySettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Security Settings</CardTitle>
+        <CardTitle>
+          Security Settings
+        </CardTitle>
 
         <CardDescription>
-          Configure security restrictions for attendance tracking.
+          Configure security restrictions used when employees mark attendance.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4">
         <div className="flex items-center justify-between rounded-lg border p-4">
           <div className="space-y-1">
             <Label htmlFor="geofencing">
@@ -36,7 +38,9 @@ export function SecuritySettingsCard() {
 
           <Switch
             id="geofencing"
-            defaultChecked={attendancePolicy.geofencing}
+            defaultChecked={
+              attendancePolicy.geofencing
+            }
           />
         </div>
 
@@ -47,13 +51,15 @@ export function SecuritySettingsCard() {
             </Label>
 
             <p className="text-sm text-muted-foreground">
-              Allow attendance only from approved office networks.
+              Restrict web attendance to approved office networks.
             </p>
           </div>
 
           <Switch
             id="ipRestriction"
-            defaultChecked={attendancePolicy.ipRestriction}
+            defaultChecked={
+              attendancePolicy.ipRestriction
+            }
           />
         </div>
 
@@ -64,13 +70,15 @@ export function SecuritySettingsCard() {
             </Label>
 
             <p className="text-sm text-muted-foreground">
-              Require facial verification during attendance.
+              Require facial verification when attendance is marked.
             </p>
           </div>
 
           <Switch
             id="faceRecognition"
-            defaultChecked={attendancePolicy.faceRecognition}
+            defaultChecked={
+              attendancePolicy.faceRecognition
+            }
           />
         </div>
       </CardContent>

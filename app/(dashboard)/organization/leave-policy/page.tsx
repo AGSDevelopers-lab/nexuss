@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ApprovalWorkflowCard,
   CarryForwardCard,
@@ -8,24 +10,35 @@ import {
 } from "./components";
 
 export default function LeavePolicyPage() {
+  const handleSubmit = (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+
+    // API integration will be connected here.
+  };
+
   return (
     <main className="space-y-6">
-
       <LeavePolicyHeader
         title="Leave Policy"
         description="Manage leave types, approval workflows and organization-wide leave settings."
       />
 
-      <LeaveTypesCard />
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-6"
+      >
+        <LeaveTypesCard />
 
-      <LeaveRulesCard />
+        <LeaveRulesCard />
 
-      <CarryForwardCard />
+        <CarryForwardCard />
 
-      <ApprovalWorkflowCard />
+        <ApprovalWorkflowCard />
 
-      <LeavePolicyActions />
-
+        <LeavePolicyActions />
+      </form>
     </main>
   );
 }

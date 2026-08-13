@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -20,11 +21,12 @@ import {
 
 import type { Role } from "./types/role";
 
+const STORAGE_KEY =
+  "amrut-admin-roles";
+
 export default function RolesPage() {
   const [roleList, setRoleList] =
-    useState<Role[]>(
-      initialRoles,
-    );
+    useState<Role[]>(initialRoles);
 
   const [search, setSearch] =
     useState("");
@@ -47,12 +49,41 @@ export default function RolesPage() {
   const [roleDialogOpen, setRoleDialogOpen] =
     useState(false);
 
+  useEffect(() => {
+    try {
+      const stored =
+        window.localStorage.getItem(
+          STORAGE_KEY,
+        );
+
+      if (!stored) {
+        return;
+      }
+
+      const parsed =
+        JSON.parse(stored) as Role[];
+
+      if (Array.isArray(parsed)) {
+        setRoleList(parsed);
+      }
+    } catch {
+      window.localStorage.removeItem(
+        STORAGE_KEY,
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(roleList),
+    );
+  }, [roleList]);
+
   const filteredRoles =
     useMemo(() => {
       const query =
-        search
-          .toLowerCase()
-          .trim();
+        search.toLowerCase().trim();
 
       return roleList.filter(
         (role) => {
@@ -121,6 +152,10 @@ export default function RolesPage() {
   const handleEdit = (
     role: Role,
   ) => {
+    if (role.type === "System") {
+      return;
+    }
+
     setEditingRole(role);
     setRoleDialogOpen(true);
   };
@@ -128,6 +163,13 @@ export default function RolesPage() {
   const handleSave = (
     updatedRole: Role,
   ) => {
+    if (
+      updatedRole.type === "System" &&
+      editingRole?.type === "System"
+    ) {
+      return;
+    }
+
     setRoleList(
       (currentRoles) => {
         const exists =
@@ -173,13 +215,24 @@ export default function RolesPage() {
       return;
     }
 
-    const confirmed =
-      window.confirm(
-        `Delete "${role.name}"?\n\nThis action cannot be undone.`,
-      );
+    if (role.users > 0) {
+      const confirmed =
+        window.confirm(
+          `"${role.name}" currently has ${role.users} assigned users.\n\nDeleting this role will require those users to be reassigned.\n\nContinue?`,
+        );
 
-    if (!confirmed) {
-      return;
+      if (!confirmed) {
+        return;
+      }
+    } else {
+      const confirmed =
+        window.confirm(
+          `Delete "${role.name}"?\n\nThis action cannot be undone.`,
+        );
+
+      if (!confirmed) {
+        return;
+      }
     }
 
     setRoleList(
@@ -210,6 +263,10 @@ export default function RolesPage() {
   const handleStatusChange = (
     role: Role,
   ) => {
+    if (role.type === "System") {
+      return;
+    }
+
     setRoleList(
       (currentRoles) =>
         currentRoles.map(
@@ -246,7 +303,7 @@ export default function RolesPage() {
     <main className="space-y-7">
       <RolesHeader
         title="Roles & Permissions"
-        description="Manage user roles and define access permissions across the organization."
+        description="Manage user roles and define module and action-level access permissions across the organization."
         onCreateRole={
           handleCreateRole
         }

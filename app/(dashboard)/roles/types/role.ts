@@ -6,6 +6,16 @@ export type RoleType =
   | "System"
   | "Custom";
 
+export interface ModulePermission {
+  access: boolean;
+  actions: string[];
+}
+
+export type RolePermissions = Record<
+  string,
+  ModulePermission
+>;
+
 export interface Role {
   id: string;
   name: string;
@@ -13,5 +23,5 @@ export interface Role {
   type: RoleType;
   users: number;
   status: RoleStatus;
-  permissions: Record<string, string[]>;
+  permissions: RolePermissions;
 }

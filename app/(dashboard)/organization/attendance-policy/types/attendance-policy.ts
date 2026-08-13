@@ -1,13 +1,21 @@
 export interface AttendancePolicy {
-  biometric: boolean;
+  biometricMandatory: boolean;
+
   mobileAttendance: boolean;
   webAttendance: boolean;
   manualAttendance: boolean;
 
   gracePeriod: number;
-  lateMarkAfter: number;
-  earlyExitThreshold: number;
-  autoCheckoutHours: number;
+  earlyExitGracePeriod: number;
+
+  minimumWorkingHours: number;
+  halfDayThreshold: number;
+
+  autoMarkAbsent: boolean;
+  autoMarkAbsentAfter: string;
+
+  regularizationAllowed: boolean;
+  regularizationWindowDays: number;
 
   geofencing: boolean;
   ipRestriction: boolean;

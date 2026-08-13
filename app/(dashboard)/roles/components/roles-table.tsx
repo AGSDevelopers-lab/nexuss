@@ -139,10 +139,10 @@ export function RolesTable({
                   ).reduce(
                     (
                       total,
-                      actions,
+                      permission
                     ) =>
                       total +
-                      actions.length,
+                      permission.actions.length,
                     0,
                   );
 
@@ -244,41 +244,37 @@ export function RolesTable({
                             View Permissions
                           </DropdownMenuItem>
 
-                          <DropdownMenuItem
-                            onClick={() =>
-                              onEdit(role)
-                            }
-                          >
-                            <Pencil className="mr-2 h-4 w-4" />
-                            Edit Role
-                          </DropdownMenuItem>
+                          {role.type === "Custom" && (
+                            <>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  onEdit(role)
+                                }
+                              >
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Edit Role
+                              </DropdownMenuItem>
 
-                          <DropdownMenuItem
-                            onClick={() =>
-                              onStatusChange(
-                                role,
-                              )
-                            }
-                          >
-                            {role.status ===
-                            "Active"
-                              ? "Deactivate Role"
-                              : "Activate Role"}
-                          </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  onStatusChange(role)
+                                }
+                              >
+                                {role.status === "Active"
+                                  ? "Deactivate Role"
+                                  : "Activate Role"}
+                              </DropdownMenuItem>
 
-                          {role.type ===
-                            "Custom" && (
-                            <DropdownMenuItem
-                              className="text-destructive focus:text-destructive"
-                              onClick={() =>
-                                onDelete(
-                                  role,
-                                )
-                              }
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete Role
-                            </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onClick={() =>
+                                  onDelete(role)
+                                }
+                              >
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete Role
+                              </DropdownMenuItem>
+                            </>
                           )}
                         </DropdownMenuContent>
                       </DropdownMenu>
