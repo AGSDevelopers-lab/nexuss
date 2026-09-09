@@ -3,20 +3,28 @@
 import { useMemo, useState } from "react";
 
 import {
+  AttendanceAnalytics,
   AttendanceDetailsDialog,
   AttendanceDialog,
+  AttendanceExceptionReports,
   AttendanceHeader,
   AttendanceHeatmap,
   AttendanceOverview,
+  AttendanceOvertime,
+  AttendanceShiftManagement,
   AttendanceSummary,
   AttendanceTable,
   AttendanceToolbar,
 } from "./components";
 
-import { attendanceRecords as initialAttendanceRecords } from "./constants/attendance";
+import {
+  attendanceRecords as initialAttendanceRecords,
+  attendanceShifts as initialAttendanceShifts,
+} from "./constants/attendance";
 
 import type {
   AttendanceRecord,
+  AttendanceShift,
 } from "./types/attendance";
 
 export default function AttendancePage() {
@@ -29,11 +37,17 @@ export default function AttendancePage() {
       initialAttendanceRecords,
     );
 
+  const [shifts, setShifts] =
+    useState<AttendanceShift[]>(
+      initialAttendanceShifts,
+    );
+
   // ---------------------------------------------------------------------------
   // Filters
   // ---------------------------------------------------------------------------
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] =
+    useState("");
 
   const [period, setPeriod] =
     useState("today");
@@ -96,9 +110,8 @@ export default function AttendancePage() {
         status === "All Status" ||
         record.status === status;
 
-      // The mock dataset currently represents one
-      // attendance period, so this remains true.
-      // This can later be replaced by real date filtering.
+      // Current mock data represents the displayed attendance period.
+      // Replace this with backend/date-range filtering once API data is connected.
       const matchesPeriod = true;
 
       return (
@@ -205,7 +218,10 @@ export default function AttendancePage() {
       "Check Out",
       "Working Hours",
       "Overtime",
+      "Late Minutes",
+      "Early Exit Minutes",
       "Status",
+      "Correction Status",
     ];
 
     const rows = filteredRecords.map(
@@ -219,7 +235,10 @@ export default function AttendancePage() {
         record.checkOut,
         record.workingHours,
         record.overtimeHours,
+        record.lateMinutes,
+        record.earlyExitMinutes,
         record.status,
+        record.correctionStatus,
       ],
     );
 
@@ -264,6 +283,70 @@ export default function AttendancePage() {
     document.body.removeChild(link);
 
     URL.revokeObjectURL(url);
+  };
+
+  // ---------------------------------------------------------------------------
+  // Shift management
+  // ---------------------------------------------------------------------------
+
+  const handleSaveShift = (
+    updatedShift: AttendanceShift,
+  ) => {
+    setShifts((currentShifts) => {
+      const exists =
+        currentShifts.some(
+          (shiftItem) =>
+            shiftItem.id ===
+            updatedShift.id,
+        );
+
+      if (!exists) {
+        return [
+          ...currentShifts,
+          updatedShift,
+        ];
+      }
+
+      return currentShifts.map(
+        (shiftItem) =>
+          shiftItem.id ===
+          updatedShift.id
+            ? updatedShift
+            : shiftItem,
+      );
+    });
+  };
+
+  const handleToggleShiftStatus = (
+    shiftItem: AttendanceShift,
+  ) => {
+    setShifts((currentShifts) =>
+      currentShifts.map(
+        (currentShift) =>
+          currentShift.id ===
+          shiftItem.id
+            ? {
+                ...currentShift,
+                status:
+                  currentShift.status ===
+                  "Active"
+                    ? "Inactive"
+                    : "Active",
+              }
+            : currentShift,
+      ),
+    );
+  };
+
+  const handleManageShifts = () => {
+    document
+      .getElementById(
+        "attendance-shift-management",
+      )
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
   };
 
   // ---------------------------------------------------------------------------
@@ -326,8 +409,6 @@ export default function AttendancePage() {
       ];
     });
 
-    // Keep the currently opened details dialog
-    // synchronized with the edited record.
     setSelectedRecord((current) =>
       current?.id === updatedRecord.id
         ? updatedRecord
@@ -415,6 +496,9 @@ export default function AttendancePage() {
         onMarkAttendance={
           handleMarkAttendance
         }
+        onManageShifts={
+          handleManageShifts
+        }
       />
 
       <AttendanceSummary
@@ -466,6 +550,32 @@ export default function AttendancePage() {
       />
 
       <AttendanceHeatmap />
+
+      <div
+        id="attendance-shift-management"
+        className="scroll-mt-6"
+      >
+        <AttendanceShiftManagement
+          shifts={shifts}
+          onSave={handleSaveShift}
+          onToggleStatus={
+            handleToggleShiftStatus
+          }
+          onAdd={() => undefined}
+        />
+      </div>
+
+      <AttendanceOvertime
+        records={records}
+      />
+
+      <AttendanceExceptionReports
+        records={records}
+      />
+
+      <AttendanceAnalytics
+        records={records}
+      />
 
       <AttendanceDetailsDialog
         record={selectedRecord}

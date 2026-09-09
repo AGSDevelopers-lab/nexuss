@@ -54,4 +54,10 @@ export interface Project {
 
   milestones: ProjectMilestone[];
   documents: ProjectDocument[];
+
+  /**
+   * Archived projects remain in the system and can be restored.
+   * This is intentionally separate from lifecycle status.
+   */
+  isArchived: boolean;
 }

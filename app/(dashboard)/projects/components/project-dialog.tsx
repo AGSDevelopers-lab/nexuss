@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
 
 import {
   CalendarDays,
   FileText,
-  FolderPlus,
   Users,
 } from "lucide-react";
 
@@ -37,86 +39,247 @@ import type {
   ProjectRisk,
 } from "../types/project";
 
+import type { ProjectTemplate } from "../types/project-template";
+
 interface ProjectDialogProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+
+  onOpenChange: (
+    open: boolean,
+  ) => void;
+
   project?: Project | null;
-  onSave?: (project: Project) => void;
+
+  template?: ProjectTemplate | null;
+
+  onSave?: (
+    project: Project,
+  ) => void;
 }
 
 export function ProjectDialog({
   open,
   onOpenChange,
   project,
+  template,
   onSave,
 }: ProjectDialogProps) {
-  const isEditing = Boolean(project);
+  const isEditing =
+    Boolean(project);
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [client, setClient] = useState("");
-  const [manager, setManager] = useState("");
-  const [priority, setPriority] =
-    useState<ProjectPriority>("Medium");
-  const [risk, setRisk] =
-    useState<ProjectRisk>("Low");
-  const [startDate, setStartDate] = useState("");
-  const [deadline, setDeadline] = useState("");
-  const [budget, setBudget] = useState("");
-  const [teamSize, setTeamSize] = useState("");
+  const [
+    name,
+    setName,
+  ] = useState("");
+
+  const [
+    description,
+    setDescription,
+  ] = useState("");
+
+  const [
+    client,
+    setClient,
+  ] = useState("");
+
+  const [
+    manager,
+    setManager,
+  ] = useState("");
+
+  const [
+    priority,
+    setPriority,
+  ] = useState<ProjectPriority>(
+    "Medium",
+  );
+
+  const [
+    risk,
+    setRisk,
+  ] = useState<ProjectRisk>(
+    "Low",
+  );
+
+  const [
+    startDate,
+    setStartDate,
+  ] = useState("");
+
+  const [
+    deadline,
+    setDeadline,
+  ] = useState("");
+
+  const [
+    budget,
+    setBudget,
+  ] = useState("");
+
+  const [
+    teamSize,
+    setTeamSize,
+  ] = useState("");
 
   useEffect(() => {
+    if (!open) {
+      return;
+    }
+
     if (project) {
       setName(project.name);
-      setDescription(project.description);
+      setDescription(
+        project.description,
+      );
       setClient(project.client);
       setManager(project.manager);
       setPriority(project.priority);
       setRisk(project.risk);
-      setBudget(String(project.budget));
-      setTeamSize(String(project.teamSize));
-      setStartDate("");
-      setDeadline("");
-    } else {
-      setName("");
-      setDescription("");
-      setClient("");
-      setManager("");
-      setPriority("Medium");
-      setRisk("Low");
-      setStartDate("");
-      setDeadline("");
-      setBudget("");
-      setTeamSize("");
-    }
-  }, [project, open]);
 
-  const handleSave = () => {
-    if (!name.trim() || !manager.trim()) {
+      setBudget(
+        String(project.budget),
+      );
+
+      setTeamSize(
+        String(project.teamSize),
+      );
+
+      setStartDate(
+        project.startDate ?? "",
+      );
+
+      setDeadline(
+        project.deadline ===
+        "Not specified"
+          ? ""
+          : project.deadline,
+      );
+
       return;
     }
 
+    if (template) {
+      setName("");
+      setDescription(
+        template.description,
+      );
+      setClient(
+        template.defaultClient,
+      );
+      setManager("");
+      setPriority(
+        template.defaultPriority,
+      );
+      setRisk(template.defaultRisk);
+      setStartDate("");
+      setDeadline("");
+      setBudget(
+        String(
+          template.defaultBudget,
+        ),
+      );
+      setTeamSize(
+        String(
+          template.defaultTeamSize,
+        ),
+      );
+
+      return;
+    }
+
+    setName("");
+    setDescription("");
+    setClient("");
+    setManager("");
+    setPriority("Medium");
+    setRisk("Low");
+    setStartDate("");
+    setDeadline("");
+    setBudget("");
+    setTeamSize("");
+  }, [
+    project,
+    template,
+    open,
+  ]);
+
+  const handleSave = () => {
+    if (
+      !name.trim() ||
+      !manager.trim()
+    ) {
+      return;
+    }
+
+    const templateMilestones =
+      template?.milestones.map(
+        (milestone) => ({
+          id: `milestone-${Date.now()}-${milestone.id}`,
+          title: milestone.title,
+          dueDate:
+            "Not scheduled",
+          completed: false,
+        }),
+      ) ?? [];
+
     const newProject: Project = {
-      id: project?.id ?? `project-${Date.now()}`,
+      id:
+        project?.id ??
+        `project-${Date.now()}`,
+
       name: name.trim(),
+
       description:
         description.trim() ||
         "No project description provided.",
-      client: client.trim() || "Internal",
-      manager: manager.trim(),
-      teamSize: Number(teamSize) || 0,
+
+      client:
+        client.trim() ||
+        "Internal",
+
+      manager:
+        manager.trim(),
+
+      teamSize:
+        Number(teamSize) || 0,
+
+      startDate:
+        startDate ||
+        project?.startDate,
+
       deadline:
         deadline ||
         project?.deadline ||
         "Not specified",
+
       priority,
-      status: project?.status ?? "Planning",
-      progress: project?.progress ?? 0,
+
+      status:
+        project?.status ??
+        template?.defaultStatus ??
+        "Planning",
+
+      progress:
+        project?.progress ?? 0,
+
       risk,
-      budget: Number(budget) || 0,
-      spent: project?.spent ?? 0,
-      milestones: project?.milestones ?? [],
-      documents: project?.documents ?? [],
+
+      budget:
+        Number(budget) || 0,
+
+      spent:
+        project?.spent ?? 0,
+
+      milestones:
+        project?.milestones ??
+        templateMilestones,
+
+      documents:
+        project?.documents ?? [],
+
+      isArchived:
+        project?.isArchived ??
+        false,
     };
 
     onSave?.(newProject);
@@ -133,36 +296,65 @@ export function ProjectDialog({
           <DialogTitle>
             {isEditing
               ? "Edit Project"
-              : "Create Project"}
+              : template
+                ? `Create from ${template.name}`
+                : "Create Project"}
           </DialogTitle>
 
           <DialogDescription>
             {isEditing
               ? "Update project information and delivery details."
-              : "Set up the project and define its initial delivery details."}
+              : template
+                ? "Review the template defaults and customize the new project before creating it."
+                : "Set up the project and define its initial delivery details."}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
+          {template && !isEditing && (
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <p className="font-medium">
+                Template
+              </p>
+
+              <p className="mt-1 text-sm text-muted-foreground">
+                {template.name} ·{" "}
+                {
+                  template.milestones
+                    .length
+                }{" "}
+                default milestones
+              </p>
+            </div>
+          )}
+
           <div className="space-y-2">
-            <Label>Project Name *</Label>
+            <Label>
+              Project Name *
+            </Label>
 
             <Input
               value={name}
               onChange={(event) =>
-                setName(event.target.value)
+                setName(
+                  event.target.value,
+                )
               }
               placeholder="HRMS Admin Portal"
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Description</Label>
+            <Label>
+              Description
+            </Label>
 
             <Input
               value={description}
               onChange={(event) =>
-                setDescription(event.target.value)
+                setDescription(
+                  event.target.value,
+                )
               }
               placeholder="Describe the project..."
             />
@@ -170,31 +362,41 @@ export function ProjectDialog({
 
           <div className="grid gap-5 md:grid-cols-2">
             <div className="space-y-2">
-              <Label>Client</Label>
+              <Label>
+                Client
+              </Label>
 
               <Input
                 value={client}
                 onChange={(event) =>
-                  setClient(event.target.value)
+                  setClient(
+                    event.target.value,
+                  )
                 }
                 placeholder="Internal"
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Project Manager *</Label>
+              <Label>
+                Project Manager *
+              </Label>
 
               <Input
                 value={manager}
                 onChange={(event) =>
-                  setManager(event.target.value)
+                  setManager(
+                    event.target.value,
+                  )
                 }
                 placeholder="Rahul Verma"
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Priority</Label>
+              <Label>
+                Priority
+              </Label>
 
               <Select
                 value={priority}
@@ -205,7 +407,7 @@ export function ProjectDialog({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Priority" />
+                  <SelectValue />
                 </SelectTrigger>
 
                 <SelectContent>
@@ -225,16 +427,20 @@ export function ProjectDialog({
             </div>
 
             <div className="space-y-2">
-              <Label>Risk Status</Label>
+              <Label>
+                Risk Status
+              </Label>
 
               <Select
                 value={risk}
                 onValueChange={(value) =>
-                  setRisk(value as ProjectRisk)
+                  setRisk(
+                    value as ProjectRisk,
+                  )
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Risk" />
+                  <SelectValue />
                 </SelectTrigger>
 
                 <SelectContent>
@@ -258,7 +464,9 @@ export function ProjectDialog({
             </div>
 
             <div className="space-y-2">
-              <Label>Start Date</Label>
+              <Label>
+                Start Date
+              </Label>
 
               <div className="relative">
                 <CalendarDays className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -267,7 +475,9 @@ export function ProjectDialog({
                   type="date"
                   value={startDate}
                   onChange={(event) =>
-                    setStartDate(event.target.value)
+                    setStartDate(
+                      event.target.value,
+                    )
                   }
                   className="pl-10"
                 />
@@ -275,7 +485,9 @@ export function ProjectDialog({
             </div>
 
             <div className="space-y-2">
-              <Label>Deadline</Label>
+              <Label>
+                Deadline
+              </Label>
 
               <div className="relative">
                 <CalendarDays className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -284,7 +496,9 @@ export function ProjectDialog({
                   type="date"
                   value={deadline}
                   onChange={(event) =>
-                    setDeadline(event.target.value)
+                    setDeadline(
+                      event.target.value,
+                    )
                   }
                   className="pl-10"
                 />
@@ -292,29 +506,39 @@ export function ProjectDialog({
             </div>
 
             <div className="space-y-2">
-              <Label>Budget</Label>
+              <Label>
+                Budget
+              </Label>
 
               <Input
                 type="number"
+                min={0}
                 value={budget}
                 onChange={(event) =>
-                  setBudget(event.target.value)
+                  setBudget(
+                    event.target.value,
+                  )
                 }
                 placeholder="450000"
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Team Size</Label>
+              <Label>
+                Team Size
+              </Label>
 
               <div className="relative">
                 <Users className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                 <Input
                   type="number"
+                  min={0}
                   value={teamSize}
                   onChange={(event) =>
-                    setTeamSize(event.target.value)
+                    setTeamSize(
+                      event.target.value,
+                    )
                   }
                   placeholder="8"
                   className="pl-10"
@@ -333,8 +557,7 @@ export function ProjectDialog({
                 </p>
 
                 <p className="text-sm text-muted-foreground">
-                  Documents can be attached after the
-                  project is created.
+                  Documents can be attached after the project is created.
                 </p>
               </div>
             </div>
@@ -343,14 +566,21 @@ export function ProjectDialog({
 
         <DialogFooter>
           <Button
+            type="button"
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={() =>
+              onOpenChange(false)
+            }
           >
             Cancel
           </Button>
 
           <Button
-            disabled={!name.trim() || !manager.trim()}
+            type="button"
+            disabled={
+              !name.trim() ||
+              !manager.trim()
+            }
             onClick={handleSave}
           >
             {isEditing

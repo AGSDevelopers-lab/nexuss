@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Archive,
+  ArchiveRestore,
   CalendarDays,
   CircleDollarSign,
   MoreHorizontal,
@@ -32,7 +34,26 @@ import { ProjectStatusBadge } from "./project-status-badge";
 
 interface ProjectCardProps {
   project: Project;
-  onView: (project: Project) => void;
+
+  onView: (
+    project: Project,
+  ) => void;
+
+  onEdit: (
+    project: Project,
+  ) => void;
+
+  onArchive: (
+    project: Project,
+  ) => void;
+
+  onDelete?: (
+    project: Project,
+  ) => void;
+
+  onRestore: (
+    project: Project,
+  ) => void;
 }
 
 const riskColor = {
@@ -45,17 +66,24 @@ const riskColor = {
 export function ProjectCard({
   project,
   onView,
+  onEdit,
+  onArchive,
+  onDelete,
+  onRestore,
 }: ProjectCardProps) {
   const completedMilestones =
     project.milestones.filter(
-      (milestone) => milestone.completed,
+      (milestone) =>
+        milestone.completed,
     ).length;
 
   const budgetPercentage =
     project.budget > 0
       ? Math.min(
           Math.round(
-            (project.spent / project.budget) * 100,
+            (project.spent /
+              project.budget) *
+              100,
           ),
           100,
         )
@@ -68,7 +96,9 @@ export function ProjectCard({
           <div className="min-w-0">
             <button
               type="button"
-              onClick={() => onView(project)}
+              onClick={() =>
+                onView(project)
+              }
               className="text-left"
             >
               <h3 className="truncate font-semibold transition-colors group-hover:text-primary">
@@ -85,9 +115,11 @@ export function ProjectCard({
             <DropdownMenuTrigger
               render={
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
                   className="shrink-0"
+                  aria-label={`Actions for ${project.name}`}
                 >
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
@@ -96,19 +128,52 @@ export function ProjectCard({
 
             <DropdownMenuContent align="end">
               <DropdownMenuItem
-                onClick={() => onView(project)}
+                onClick={() =>
+                  onView(project)
+                }
               >
                 View Details
               </DropdownMenuItem>
 
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  onEdit(project)
+                }
+              >
                 <Pencil className="mr-2 h-4 w-4" />
                 Edit
               </DropdownMenuItem>
 
-              <DropdownMenuItem>
-                Archive Project
-              </DropdownMenuItem>
+              {project.isArchived ? (
+                <DropdownMenuItem
+                  onClick={() =>
+                    onRestore(project)
+                  }
+                >
+                  <ArchiveRestore className="mr-2 h-4 w-4" />
+                  Restore Project
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem
+                  onClick={() =>
+                    onArchive(project)
+                  }
+                >
+                  <Archive className="mr-2 h-4 w-4" />
+                  Archive Project
+                </DropdownMenuItem>
+              )}
+
+              {onDelete && (
+                <DropdownMenuItem
+                  onClick={() =>
+                    onDelete(project)
+                  }
+                  className="text-destructive focus:text-destructive"
+                >
+                  Delete Project
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -132,7 +197,9 @@ export function ProjectCard({
             </span>
           </div>
 
-          <Progress value={project.progress} />
+          <Progress
+            value={project.progress}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -170,8 +237,14 @@ export function ProjectCard({
             </div>
 
             <span className="text-sm font-medium">
-              ₹{project.spent.toLocaleString()} / ₹
-              {project.budget.toLocaleString()}
+              ₹
+              {project.spent.toLocaleString(
+                "en-IN",
+              )}{" "}
+              / ₹
+              {project.budget.toLocaleString(
+                "en-IN",
+              )}
             </span>
           </div>
 
@@ -203,7 +276,8 @@ export function ProjectCard({
 
           <span className="font-medium">
             {completedMilestones}/
-            {project.milestones.length} completed
+            {project.milestones.length}{" "}
+            completed
           </span>
         </div>
       </CardContent>

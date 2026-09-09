@@ -1,10 +1,14 @@
-import { CalendarDays } from "lucide-react";
+import {
+  CalendarDays,
+  Clock3,
+} from "lucide-react";
 
 interface AttendanceHeaderProps {
   title: string;
   description: string;
   onExport: () => void;
   onMarkAttendance: () => void;
+  onManageShifts: () => void;
 }
 
 export function AttendanceHeader({
@@ -12,6 +16,7 @@ export function AttendanceHeader({
   description,
   onExport,
   onMarkAttendance,
+  onManageShifts,
 }: AttendanceHeaderProps) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -29,7 +34,16 @@ export function AttendanceHeader({
         </p>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onManageShifts}
+          className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+        >
+          <Clock3 className="h-4 w-4" />
+          Manage Shifts
+        </button>
+
         <button
           type="button"
           onClick={onExport}

@@ -11,6 +11,8 @@ export type CorrectionStatus =
   | "Approved"
   | "Rejected";
 
+export type ShiftStatus = "Active" | "Inactive";
+
 export interface AttendanceRecord {
   id: string;
 
@@ -19,7 +21,6 @@ export interface AttendanceRecord {
   department: string;
 
   shift: string;
-
   date: string;
 
   checkIn: string;
@@ -32,7 +33,6 @@ export interface AttendanceRecord {
   earlyExitMinutes: number;
 
   status: AttendanceStatus;
-
   correctionStatus: CorrectionStatus;
 
   notes?: string;
@@ -42,4 +42,16 @@ export interface AttendanceHeatmapEmployee {
   employeeId: string;
   employeeName: string;
   values: AttendanceStatus[];
+}
+
+export interface AttendanceShift {
+  id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  breakDuration: number;
+  gracePeriod: number;
+  workingHours: number;
+  assignedEmployees: number;
+  status: ShiftStatus;
 }

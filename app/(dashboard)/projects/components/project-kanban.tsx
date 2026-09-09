@@ -1,12 +1,34 @@
 "use client";
 
-import type { Project, ProjectStatus } from "../types/project";
+import type {
+  Project,
+  ProjectStatus,
+} from "../types/project";
 
 import { ProjectCard } from "./project-card";
 
 interface ProjectKanbanProps {
   projects: Project[];
-  onView: (project: Project) => void;
+
+  onView: (
+    project: Project,
+  ) => void;
+
+  onEdit: (
+    project: Project,
+  ) => void;
+
+  onArchive: (
+    project: Project,
+  ) => void;
+
+  onRestore: (
+    project: Project,
+  ) => void;
+
+  onDelete: (
+    project: Project,
+  ) => void;
 }
 
 const columns: ProjectStatus[] = [
@@ -19,13 +41,20 @@ const columns: ProjectStatus[] = [
 export function ProjectKanban({
   projects,
   onView,
+  onEdit,
+  onArchive,
+  onRestore,
+  onDelete,
 }: ProjectKanbanProps) {
   return (
     <div className="grid gap-5 xl:grid-cols-4">
       {columns.map((status) => {
-        const columnProjects = projects.filter(
-          (project) => project.status === status,
-        );
+        const columnProjects =
+          projects.filter(
+            (project) =>
+              project.status ===
+              status,
+          );
 
         return (
           <div
@@ -39,8 +68,11 @@ export function ProjectKanban({
                 </h2>
 
                 <p className="text-xs text-muted-foreground">
-                  {columnProjects.length}{" "}
-                  {columnProjects.length === 1
+                  {
+                    columnProjects.length
+                  }{" "}
+                  {columnProjects.length ===
+                  1
                     ? "project"
                     : "projects"}
                 </p>
@@ -52,15 +84,32 @@ export function ProjectKanban({
             </div>
 
             <div className="space-y-4">
-              {columnProjects.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  onView={onView}
-                />
-              ))}
+              {columnProjects.map(
+                (project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onView={
+                      onView
+                    }
+                    onEdit={
+                      onEdit
+                    }
+                    onArchive={
+                      onArchive
+                    }
+                    onRestore={
+                      onRestore
+                    }
+                    onDelete={
+                      onDelete
+                    }
+                  />
+                ),
+              )}
 
-              {columnProjects.length === 0 && (
+              {columnProjects.length ===
+                0 && (
                 <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
                   No projects
                 </div>

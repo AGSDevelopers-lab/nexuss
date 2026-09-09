@@ -10,20 +10,20 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  Repeat,
   Trash2,
   User,
+  Users,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
 import {
   Dialog,
   DialogContent,
@@ -32,7 +32,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,7 +39,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
 import {
   Table,
   TableBody,
@@ -49,30 +47,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
 import { Input } from "@/components/ui/input";
 
-
-import type {
-  Task,
-  TaskStatus,
-} from "../types/task";
-
+import type { Task, TaskStatus } from "../types/task";
 import { TaskStatusBadge } from "./task-status-badge";
-
 import type { TaskViewMode } from "./task-toolbar";
 
 interface TaskTableProps {
   tasks: Task[];
-  setTasks: React.Dispatch<
-    React.SetStateAction<Task[]>
-  >;
-
+  setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
   viewMode: TaskViewMode;
   search: string;
   status: string;
   priority: string;
   project: string;
+  onEditTask: (task: Task) => void;
 }
 
 function TaskActions({
@@ -95,9 +84,10 @@ function TaskActions({
       <DropdownMenuTrigger
         render={
           <Button
+            type="button"
             variant="ghost"
             size="icon"
-            aria-label="Task actions"
+            aria-label={`Actions for ${task.title}`}
           >
             <MoreHorizontal className="h-4 w-4" />
           </Button>
@@ -117,7 +107,6 @@ function TaskActions({
 
         <DropdownMenuItem onClick={onComplete}>
           <CheckSquare className="mr-2 h-4 w-4" />
-
           {task.status === "Completed"
             ? "Reopen Task"
             : "Mark as Completed"}
@@ -142,40 +131,31 @@ function TaskActions({
   );
 }
 
-function TaskProgress({
-  task,
-}: {
-  task: Task;
-}) {
-  const completedChecklist =
-    task.checklist.filter(
-      (item) => item.completed,
-    ).length;
+function TaskProgress({ task }: { task: Task }) {
+  const completedChecklist = task.checklist.filter(
+    (item) => item.completed,
+  ).length;
 
-  const checklistTotal =
-    task.checklist.length;
+  const checklistTotal = task.checklist.length;
 
-  const completedSubtasks =
-    task.subtasks.filter(
-      (item) => item.completed,
-    ).length;
+  const completedSubtasks = task.subtasks.filter(
+    (item) => item.completed,
+  ).length;
 
-  const subtaskTotal =
-    task.subtasks.length;
+  const subtaskTotal = task.subtasks.length;
+
+  const dependencyTotal = task.dependencies.length;
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Clock3 className="h-3.5 w-3.5" />
-
-        {task.actualHours}h /{" "}
-        {task.estimatedHours}h
+        {task.actualHours}h / {task.estimatedHours}h
       </div>
 
       {checklistTotal > 0 && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <CheckSquare className="h-3.5 w-3.5" />
-
           {completedChecklist}/{checklistTotal} checklist
         </div>
       )}
@@ -183,6 +163,35 @@ function TaskProgress({
       {subtaskTotal > 0 && (
         <div className="text-xs text-muted-foreground">
           {completedSubtasks}/{subtaskTotal} subtasks
+        </div>
+      )}
+
+      {dependencyTotal > 0 && (
+        <div className="text-xs text-muted-foreground">
+          {dependencyTotal}{" "}
+          {dependencyTotal === 1
+            ? "dependency"
+            : "dependencies"}
+        </div>
+      )}
+
+      {task.recurrence.type !== "None" && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Repeat className="h-3.5 w-3.5" />
+          {task.recurrence.interval > 1
+            ? `Every ${task.recurrence.interval} `
+            : ""}
+          {task.recurrence.type.toLowerCase()}
+          {task.recurrence.interval > 1 ? "s" : ""}
+        </div>
+      )}
+
+      {task.watchers.length > 0 && (
+        <div className="text-xs text-muted-foreground">
+          {task.watchers.length}{" "}
+          {task.watchers.length === 1
+            ? "watcher"
+            : "watchers"}
         </div>
       )}
     </div>
@@ -197,14 +206,12 @@ export function TaskTable({
   status,
   priority,
   project,
+  onEditTask,
 }: TaskTableProps) {
   const [selectedTask, setSelectedTask] =
     useState<Task | null>(null);
 
   const [detailsOpen, setDetailsOpen] =
-    useState(false);
-
-  const [editOpen, setEditOpen] =
     useState(false);
 
   const [subtaskOpen, setSubtaskOpen] =
@@ -268,8 +275,8 @@ export function TaskTable({
   };
 
   const handleEdit = (task: Task) => {
-    setSelectedTask(task);
-    setEditOpen(true);
+    setDetailsOpen(false);
+    onEditTask(task);
   };
 
   const handleComplete = (task: Task) => {
@@ -288,13 +295,21 @@ export function TaskTable({
           : item,
       ),
     );
+
+    setSelectedTask((current) =>
+      current?.id === task.id
+        ? {
+            ...current,
+            status: nextStatus,
+          }
+        : current,
+    );
   };
 
   const handleDelete = (task: Task) => {
-    const confirmed =
-      window.confirm(
-        `Delete "${task.title}"?`,
-      );
+    const confirmed = window.confirm(
+      `Delete "${task.title}"?\n\nThis action cannot be undone.`,
+    );
 
     if (!confirmed) {
       return;
@@ -305,6 +320,11 @@ export function TaskTable({
         (item) => item.id !== task.id,
       ),
     );
+
+    if (selectedTask?.id === task.id) {
+      setSelectedTask(null);
+      setDetailsOpen(false);
+    }
   };
 
   const handleAddSubtask = (task: Task) => {
@@ -341,24 +361,28 @@ export function TaskTable({
       ),
     );
 
+    setSelectedTask((current) =>
+      current?.id === selectedTask.id
+        ? {
+            ...current,
+            subtasks: [
+              ...current.subtasks,
+              newSubtask,
+            ],
+          }
+        : current,
+    );
+
     setSubtaskTitle("");
     setSubtaskOpen(false);
   };
 
-  const handleSaveEdit = () => {
-    if (!selectedTask) {
-      return;
-    }
-
-    setTasks((current) =>
-      current.map((task) =>
-        task.id === selectedTask.id
-          ? selectedTask
-          : task,
-      ),
+  const getDependencyTask = (
+    dependencyId: string,
+  ) => {
+    return tasks.find(
+      (task) => task.id === dependencyId,
     );
-
-    setEditOpen(false);
   };
 
   return (
@@ -403,105 +427,81 @@ export function TaskTable({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredTasks.map(
-                    (task) => (
-                      <TableRow
-                        key={task.id}
-                      >
-                        <TableCell>
-                          <div className="min-w-55">
-                            <div className="font-medium">
-                              {task.title}
-                            </div>
-
-                            <div className="mt-1 flex flex-wrap gap-1">
-                              {task.labels.map(
-                                (label) => (
-                                  <Badge
-                                    key={
-                                      label
-                                    }
-                                    variant="secondary"
-                                    className="text-[10px]"
-                                  >
-                                    {label}
-                                  </Badge>
-                                ),
-                              )}
-                            </div>
+                  filteredTasks.map((task) => (
+                    <TableRow key={task.id}>
+                      <TableCell>
+                        <div className="min-w-55">
+                          <div className="font-medium">
+                            {task.title}
                           </div>
-                        </TableCell>
 
-                        <TableCell>
-                          <div className="flex items-center gap-2 whitespace-nowrap">
-                            <User className="h-4 w-4 text-muted-foreground" />
-
-                            {task.assignee}
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {task.labels.map(
+                              (label) => (
+                                <Badge
+                                  key={`${task.id}-${label}`}
+                                  variant="secondary"
+                                  className="text-[10px]"
+                                >
+                                  {label}
+                                </Badge>
+                              ),
+                            )}
                           </div>
-                        </TableCell>
+                        </div>
+                      </TableCell>
 
-                        <TableCell>
-                          {task.project}
-                        </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          <User className="h-4 w-4 text-muted-foreground" />
+                          {task.assignee}
+                        </div>
+                      </TableCell>
 
-                        <TableCell>
-                          <div className="flex items-center gap-2 whitespace-nowrap">
-                            <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                      <TableCell>
+                        {task.project}
+                      </TableCell>
 
-                            {task.dueDate}
-                          </div>
-                        </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                          {task.dueDate}
+                        </div>
+                      </TableCell>
 
-                        <TableCell>
-                          <TaskProgress
-                            task={task}
-                          />
-                        </TableCell>
+                      <TableCell>
+                        <TaskProgress task={task} />
+                      </TableCell>
 
-                        <TableCell>
-                          <TaskStatusBadge
-                            status={
-                              task.status
-                            }
-                            priority={
-                              task.priority
-                            }
-                          />
-                        </TableCell>
+                      <TableCell>
+                        <TaskStatusBadge
+                          status={task.status}
+                          priority={task.priority}
+                        />
+                      </TableCell>
 
-                        <TableCell className="text-right">
-                          <TaskActions
-                            task={task}
-                            onView={() =>
-                              handleView(
-                                task,
-                              )
-                            }
-                            onEdit={() =>
-                              handleEdit(
-                                task,
-                              )
-                            }
-                            onComplete={() =>
-                              handleComplete(
-                                task,
-                              )
-                            }
-                            onDelete={() =>
-                              handleDelete(
-                                task,
-                              )
-                            }
-                            onAddSubtask={() =>
-                              handleAddSubtask(
-                                task,
-                              )
-                            }
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ),
-                  )
+                      <TableCell className="text-right">
+                        <TaskActions
+                          task={task}
+                          onView={() =>
+                            handleView(task)
+                          }
+                          onEdit={() =>
+                            handleEdit(task)
+                          }
+                          onComplete={() =>
+                            handleComplete(task)
+                          }
+                          onDelete={() =>
+                            handleDelete(task)
+                          }
+                          onAddSubtask={() =>
+                            handleAddSubtask(task)
+                          }
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))
                 )}
               </TableBody>
             </Table>
@@ -520,8 +520,7 @@ export function TaskTable({
               const columnTasks =
                 filteredTasks.filter(
                   (task) =>
-                    task.status ===
-                    column,
+                    task.status === column,
                 );
 
               return (
@@ -535,9 +534,7 @@ export function TaskTable({
                     </h3>
 
                     <Badge variant="secondary">
-                      {
-                        columnTasks.length
-                      }
+                      {columnTasks.length}
                     </Badge>
                   </div>
 
@@ -548,129 +545,156 @@ export function TaskTable({
                         No tasks
                       </div>
                     ) : (
-                      columnTasks.map(
-                        (task) => (
-                          <div
-                            key={task.id}
-                            className="rounded-xl border bg-card p-4 shadow-sm"
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div>
-                                <h3 className="font-medium">
-                                  {
-                                    task.title
-                                  }
-                                </h3>
+                      columnTasks.map((task) => (
+                        <div
+                          key={task.id}
+                          className="rounded-xl border bg-card p-4 shadow-sm"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="font-medium">
+                                {task.title}
+                              </h3>
 
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                  {
-                                    task.description
-                                  }
-                                </p>
-                              </div>
-
-                              <TaskActions
-                                task={task}
-                                onView={() =>
-                                  handleView(
-                                    task,
-                                  )
-                                }
-                                onEdit={() =>
-                                  handleEdit(
-                                    task,
-                                  )
-                                }
-                                onComplete={() =>
-                                  handleComplete(
-                                    task,
-                                  )
-                                }
-                                onDelete={() =>
-                                  handleDelete(
-                                    task,
-                                  )
-                                }
-                                onAddSubtask={() =>
-                                  handleAddSubtask(
-                                    task,
-                                  )
-                                }
-                              />
+                              <p className="mt-1 text-sm text-muted-foreground">
+                                {task.description}
+                              </p>
                             </div>
 
-                            <div className="mt-3 flex flex-wrap gap-1">
-                              {task.labels.map(
-                                (label) => (
-                                  <Badge
-                                    key={
-                                      label
-                                    }
-                                    variant="secondary"
-                                    className="text-[10px]"
-                                  >
-                                    {label}
-                                  </Badge>
-                                ),
-                              )}
-                            </div>
-
-                            <div className="mt-4 space-y-2 text-sm">
-                              <div className="flex justify-between">
-                                <span className="text-muted-foreground">
-                                  Assignee
-                                </span>
-
-                                <span>
-                                  {
-                                    task.assignee
-                                  }
-                                </span>
-                              </div>
-
-                              <div className="flex justify-between">
-                                <span className="text-muted-foreground">
-                                  Due
-                                </span>
-
-                                <span>
-                                  {
-                                    task.dueDate
-                                  }
-                                </span>
-                              </div>
-
-                              <div className="flex justify-between">
-                                <span className="text-muted-foreground">
-                                  Hours
-                                </span>
-
-                                <span>
-                                  {
-                                    task.actualHours
-                                  }
-                                  h /{" "}
-                                  {
-                                    task.estimatedHours
-                                  }
-                                  h
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="mt-4 border-t pt-3">
-                              <TaskStatusBadge
-                                status={
-                                  task.status
-                                }
-                                priority={
-                                  task.priority
-                                }
-                              />
-                            </div>
+                            <TaskActions
+                              task={task}
+                              onView={() =>
+                                handleView(task)
+                              }
+                              onEdit={() =>
+                                handleEdit(task)
+                              }
+                              onComplete={() =>
+                                handleComplete(task)
+                              }
+                              onDelete={() =>
+                                handleDelete(task)
+                              }
+                              onAddSubtask={() =>
+                                handleAddSubtask(
+                                  task,
+                                )
+                              }
+                            />
                           </div>
-                        ),
-                      )
+
+                          <div className="mt-3 flex flex-wrap gap-1">
+                            {task.labels.map(
+                              (label) => (
+                                <Badge
+                                  key={`${task.id}-${label}`}
+                                  variant="secondary"
+                                  className="text-[10px]"
+                                >
+                                  {label}
+                                </Badge>
+                              ),
+                            )}
+                          </div>
+
+                          <div className="mt-4 space-y-2 text-sm">
+                            <div className="flex justify-between gap-4">
+                              <span className="text-muted-foreground">
+                                Assignee
+                              </span>
+
+                              <span className="text-right">
+                                {task.assignee}
+                              </span>
+                            </div>
+
+                            <div className="flex justify-between gap-4">
+                              <span className="text-muted-foreground">
+                                Due
+                              </span>
+
+                              <span className="text-right">
+                                {task.dueDate}
+                              </span>
+                            </div>
+
+                            <div className="flex justify-between gap-4">
+                              <span className="text-muted-foreground">
+                                Hours
+                              </span>
+
+                              <span className="text-right">
+                                {task.actualHours}h /{" "}
+                                {task.estimatedHours}h
+                              </span>
+                            </div>
+
+                            {task.dependencies.length >
+                              0 && (
+                              <div className="flex justify-between gap-4">
+                                <span className="text-muted-foreground">
+                                  Dependencies
+                                </span>
+
+                                <span className="text-right">
+                                  {
+                                    task
+                                      .dependencies
+                                      .length
+                                  }
+                                </span>
+                              </div>
+                            )}
+
+                            {task.watchers.length >
+                              0 && (
+                              <div className="flex justify-between gap-4">
+                                <span className="text-muted-foreground">
+                                  Watchers
+                                </span>
+
+                                <span className="text-right">
+                                  {
+                                    task
+                                      .watchers
+                                      .length
+                                  }
+                                </span>
+                              </div>
+                            )}
+
+                            {task.recurrence.type !==
+                              "None" && (
+                              <div className="flex justify-between gap-4">
+                                <span className="text-muted-foreground">
+                                  Recurrence
+                                </span>
+
+                                <span className="text-right">
+                                  {task
+                                    .recurrence
+                                    .interval > 1
+                                    ? `Every ${task.recurrence.interval} `
+                                    : ""}
+                                  {task.recurrence.type.toLowerCase()}
+                                  {task
+                                    .recurrence
+                                    .interval > 1
+                                    ? "s"
+                                    : ""}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="mt-4 border-t pt-3">
+                            <TaskStatusBadge
+                              status={task.status}
+                              priority={task.priority}
+                            />
+                          </div>
+                        </div>
+                      ))
                     )}
                   </div>
                 </div>
@@ -685,7 +709,7 @@ export function TaskTable({
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
       >
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           {selectedTask && (
             <>
               <DialogHeader>
@@ -694,15 +718,13 @@ export function TaskTable({
                 </DialogTitle>
 
                 <DialogDescription>
-                  Task details and progress.
+                  Task details, progress and configuration.
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <p className="text-sm text-muted-foreground">
-                  {
-                    selectedTask.description
-                  }
+                  {selectedTask.description}
                 </p>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
@@ -712,9 +734,7 @@ export function TaskTable({
                     </p>
 
                     <p className="font-medium">
-                      {
-                        selectedTask.assignee
-                      }
+                      {selectedTask.assignee}
                     </p>
                   </div>
 
@@ -724,9 +744,7 @@ export function TaskTable({
                     </p>
 
                     <p className="font-medium">
-                      {
-                        selectedTask.project
-                      }
+                      {selectedTask.project}
                     </p>
                   </div>
 
@@ -736,9 +754,7 @@ export function TaskTable({
                     </p>
 
                     <p className="font-medium">
-                      {
-                        selectedTask.dueDate
-                      }
+                      {selectedTask.dueDate}
                     </p>
                   </div>
 
@@ -748,31 +764,75 @@ export function TaskTable({
                     </p>
 
                     <p className="font-medium">
-                      {
-                        selectedTask.actualHours
-                      }
-                      h /{" "}
-                      {
-                        selectedTask.estimatedHours
-                      }
-                      h
+                      {selectedTask.actualHours}h /{" "}
+                      {selectedTask.estimatedHours}h
                     </p>
+                  </div>
+
+                  <div>
+                    <p className="text-muted-foreground">
+                      Status
+                    </p>
+
+                    <div className="mt-1">
+                      <TaskStatusBadge
+                        status={
+                          selectedTask.status
+                        }
+                        priority={
+                          selectedTask.priority
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-muted-foreground">
+                      Labels
+                    </p>
+
+                    {selectedTask.labels.length ===
+                    0 ? (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        None
+                      </p>
+                    ) : (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {selectedTask.labels.map(
+                          (label) => (
+                            <Badge
+                              key={`${selectedTask.id}-${label}`}
+                              variant="secondary"
+                              className="text-xs"
+                            >
+                              {label}
+                            </Badge>
+                          ),
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <div>
-                  <p className="mb-2 text-sm font-medium">
-                    Checklist
-                  </p>
+                <section className="space-y-3">
+                  <div>
+                    <p className="font-medium">
+                      Checklist
+                    </p>
 
-                  <div className="space-y-2">
-                    {selectedTask.checklist.length ===
-                    0 ? (
-                      <p className="text-sm text-muted-foreground">
-                        No checklist items.
-                      </p>
-                    ) : (
-                      selectedTask.checklist.map(
+                    <p className="text-sm text-muted-foreground">
+                      Progress checklist for this task.
+                    </p>
+                  </div>
+
+                  {selectedTask.checklist.length ===
+                  0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No checklist items.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {selectedTask.checklist.map(
                         (item) => (
                           <div
                             key={item.id}
@@ -797,44 +857,223 @@ export function TaskTable({
                             </span>
                           </div>
                         ),
-                      )
-                    )}
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                <section className="space-y-3">
+                  <div>
+                    <p className="font-medium">
+                      Subtasks
+                    </p>
+
+                    <p className="text-sm text-muted-foreground">
+                      Smaller units of work associated with this task.
+                    </p>
                   </div>
-                </div>
 
-                <div>
-                  <p className="mb-2 text-sm font-medium">
-                    Subtasks
-                  </p>
-
-                  <div className="space-y-2">
-                    {selectedTask.subtasks.length ===
-                    0 ? (
-                      <p className="text-sm text-muted-foreground">
-                        No subtasks.
-                      </p>
-                    ) : (
-                      selectedTask.subtasks.map(
+                  {selectedTask.subtasks.length ===
+                  0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No subtasks.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {selectedTask.subtasks.map(
                         (item) => (
                           <div
                             key={item.id}
                             className="flex items-center gap-2 text-sm"
                           >
-                            <CheckSquare className="h-4 w-4 text-muted-foreground" />
+                            <CheckSquare
+                              className={
+                                item.completed
+                                  ? "h-4 w-4"
+                                  : "h-4 w-4 text-muted-foreground"
+                              }
+                            />
 
-                            <span>
+                            <span
+                              className={
+                                item.completed
+                                  ? "line-through text-muted-foreground"
+                                  : ""
+                              }
+                            >
                               {item.title}
                             </span>
                           </div>
                         ),
-                      )
-                    )}
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                <section className="space-y-3">
+                  <div>
+                    <p className="font-medium">
+                      Dependencies
+                    </p>
+
+                    <p className="text-sm text-muted-foreground">
+                      Tasks that should be completed before this task proceeds.
+                    </p>
                   </div>
-                </div>
+
+                  {selectedTask.dependencies.length ===
+                  0 ? (
+                    <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                      No dependencies.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {selectedTask.dependencies.map(
+                        (dependencyId) => {
+                          const dependency =
+                            getDependencyTask(
+                              dependencyId,
+                            );
+
+                          if (!dependency) {
+                            return (
+                              <div
+                                key={
+                                  dependencyId
+                                }
+                                className="rounded-lg border p-3"
+                              >
+                                <p className="text-sm text-muted-foreground">
+                                  Dependency unavailable
+                                </p>
+                              </div>
+                            );
+                          }
+
+                          return (
+                            <div
+                              key={
+                                dependencyId
+                              }
+                              className="rounded-lg border p-3"
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <p className="text-sm font-medium">
+                                    {
+                                      dependency.title
+                                    }
+                                  </p>
+
+                                  <p className="mt-1 text-xs text-muted-foreground">
+                                    {
+                                      dependency.project
+                                    }{" "}
+                                    ·{" "}
+                                    {
+                                      dependency.status
+                                    }
+                                  </p>
+                                </div>
+
+                                <Badge
+                                  variant="secondary"
+                                  className="shrink-0"
+                                >
+                                  {
+                                    dependency.status
+                                  }
+                                </Badge>
+                              </div>
+                            </div>
+                          );
+                        },
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                <section className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Repeat className="h-4 w-4 text-primary" />
+
+                    <p className="font-medium">
+                      Recurrence
+                    </p>
+                  </div>
+
+                  {selectedTask.recurrence.type ===
+                  "None" ? (
+                    <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                      This task does not repeat.
+                    </div>
+                  ) : (
+                    <div className="rounded-lg border p-4">
+                      <p className="text-sm font-medium">
+                        Every{" "}
+                        {
+                          selectedTask
+                            .recurrence
+                            .interval
+                        }{" "}
+                        {selectedTask.recurrence.type.toLowerCase()}
+                        {selectedTask.recurrence.interval >
+                        1
+                          ? "s"
+                          : ""}
+                      </p>
+
+                      {selectedTask.recurrence
+                        .endDate && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Ends on{" "}
+                          {
+                            selectedTask
+                              .recurrence
+                              .endDate
+                          }
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                <section className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4 text-primary" />
+
+                    <p className="font-medium">
+                      Watchers
+                    </p>
+                  </div>
+
+                  {selectedTask.watchers.length ===
+                  0 ? (
+                    <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                      No watchers assigned.
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {selectedTask.watchers.map(
+                        (watcher) => (
+                          <Badge
+                            key={`${selectedTask.id}-${watcher}`}
+                            variant="secondary"
+                            className="gap-1"
+                          >
+                            <User className="h-3 w-3" />
+                            {watcher}
+                          </Badge>
+                        ),
+                      )}
+                    </div>
+                  )}
+                </section>
               </div>
 
               <DialogFooter>
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={() =>
                     setDetailsOpen(false)
@@ -844,12 +1083,12 @@ export function TaskTable({
                 </Button>
 
                 <Button
-                  onClick={() => {
-                    setDetailsOpen(false);
+                  type="button"
+                  onClick={() =>
                     handleEdit(
                       selectedTask,
-                    );
-                  }}
+                    )
+                  }
                 >
                   <Pencil className="mr-2 h-4 w-4" />
                   Edit Task
@@ -886,9 +1125,8 @@ export function TaskTable({
               }
               placeholder="e.g. Create employee API"
               onKeyDown={(event) => {
-                if (
-                  event.key === "Enter"
-                ) {
+                if (event.key === "Enter") {
+                  event.preventDefault();
                   handleSaveSubtask();
                 }
               }}
@@ -897,6 +1135,7 @@ export function TaskTable({
 
           <DialogFooter>
             <Button
+              type="button"
               variant="outline"
               onClick={() =>
                 setSubtaskOpen(false)
@@ -906,6 +1145,7 @@ export function TaskTable({
             </Button>
 
             <Button
+              type="button"
               onClick={
                 handleSaveSubtask
               }
@@ -916,129 +1156,6 @@ export function TaskTable({
               Add Subtask
             </Button>
           </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Task */}
-      <Dialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-      >
-        <DialogContent className="sm:max-w-lg">
-          {selectedTask && (
-            <>
-              <DialogHeader>
-                <DialogTitle>
-                  Edit Task
-                </DialogTitle>
-
-                <DialogDescription>
-                  Update the task information.
-                </DialogDescription>
-              </DialogHeader>
-
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">
-                    Task Name
-                  </label>
-
-                  <Input
-                    value={
-                      selectedTask.title
-                    }
-                    onChange={(event) =>
-                      setSelectedTask({
-                        ...selectedTask,
-                        title:
-                          event.target.value,
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">
-                    Description
-                  </label>
-
-                  <Input
-                    value={
-                      selectedTask.description
-                    }
-                    onChange={(event) =>
-                      setSelectedTask({
-                        ...selectedTask,
-                        description:
-                          event.target.value,
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">
-                      Assignee
-                    </label>
-
-                    <Input
-                      value={
-                        selectedTask.assignee
-                      }
-                      onChange={(event) =>
-                        setSelectedTask({
-                          ...selectedTask,
-                          assignee:
-                            event.target
-                              .value,
-                        })
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">
-                      Due Date
-                    </label>
-
-                    <Input
-                      value={
-                        selectedTask.dueDate
-                      }
-                      onChange={(event) =>
-                        setSelectedTask({
-                          ...selectedTask,
-                          dueDate:
-                            event.target
-                              .value,
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setEditOpen(false)
-                  }
-                >
-                  Cancel
-                </Button>
-
-                <Button
-                  onClick={
-                    handleSaveEdit
-                  }
-                >
-                  Save Changes
-                </Button>
-              </DialogFooter>
-            </>
-          )}
         </DialogContent>
       </Dialog>
     </>

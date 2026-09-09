@@ -3,22 +3,30 @@ import type { Task } from "../types/task";
 export const tasks: Task[] = [
   {
     id: "1",
+
     title: "Implement Employee CRUD",
+
     description:
       "Complete the employee management CRUD APIs and connect them with the admin interface.",
 
     assignee: "Arjun Mehta",
+
     project: "HRMS",
 
     dueDate: "12 Aug 2026",
 
     priority: "High",
+
     status: "In Progress",
 
     estimatedHours: 8,
+
     actualHours: 6,
 
-    labels: ["Backend", "Employee"],
+    labels: [
+      "Backend",
+      "Employee",
+    ],
 
     subtasks: [
       {
@@ -51,8 +59,13 @@ export const tasks: Task[] = [
       },
     ],
 
-    dependency: "Employee Database Schema",
-    recurrence: "None",
+    dependencies: [],
+
+    recurrence: {
+      type: "None",
+      interval: 1,
+    },
+
     watchers: [
       "HR Admin",
       "Project Manager",
@@ -61,22 +74,30 @@ export const tasks: Task[] = [
 
   {
     id: "2",
+
     title: "Attendance Dashboard",
+
     description:
       "Build the attendance overview dashboard with summary cards and employee attendance data.",
 
     assignee: "Priya Sharma",
+
     project: "HRMS",
 
     dueDate: "15 Aug 2026",
 
     priority: "Medium",
+
     status: "Todo",
 
     estimatedHours: 6,
+
     actualHours: 0,
 
-    labels: ["Frontend", "Attendance"],
+    labels: [
+      "Frontend",
+      "Attendance",
+    ],
 
     subtasks: [],
 
@@ -93,29 +114,46 @@ export const tasks: Task[] = [
       },
     ],
 
-    recurrence: "None",
+    dependencies: [
+      "1",
+    ],
 
-    watchers: ["HR Admin"],
+    recurrence: {
+      type: "Weekly",
+      interval: 1,
+    },
+
+    watchers: [
+      "HR Admin",
+    ],
   },
 
   {
     id: "3",
+
     title: "Leave Approval Workflow",
+
     description:
       "Implement the leave approval workflow for managers and HR administrators.",
 
     assignee: "Rahul Verma",
+
     project: "HRMS",
 
     dueDate: "09 Aug 2026",
 
     priority: "High",
+
     status: "Completed",
 
     estimatedHours: 5,
+
     actualHours: 5,
 
-    labels: ["Leave", "Backend"],
+    labels: [
+      "Leave",
+      "Backend",
+    ],
 
     subtasks: [
       {
@@ -129,6 +167,7 @@ export const tasks: Task[] = [
         completed: true,
       },
     ],
+
     checklist: [
       {
         id: "c6",
@@ -141,7 +180,14 @@ export const tasks: Task[] = [
         completed: true,
       },
     ],
-    recurrence: "None",
+
+    dependencies: [],
+
+    recurrence: {
+      type: "None",
+      interval: 1,
+    },
+
     watchers: [
       "HR Admin",
       "Manager",

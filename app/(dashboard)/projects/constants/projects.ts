@@ -17,6 +17,7 @@ export const projects: Project[] = [
     budget: 450000,
     spent: 295000,
     risk: "Medium",
+
     milestones: [
       {
         id: "m1",
@@ -37,6 +38,7 @@ export const projects: Project[] = [
         completed: false,
       },
     ],
+
     documents: [
       {
         id: "d1",
@@ -51,6 +53,8 @@ export const projects: Project[] = [
         size: "1.1 MB",
       },
     ],
+
+    isArchived: false,
   },
 
   {
@@ -69,6 +73,7 @@ export const projects: Project[] = [
     budget: 300000,
     spent: 42000,
     risk: "Low",
+
     milestones: [
       {
         id: "m4",
@@ -89,6 +94,7 @@ export const projects: Project[] = [
         completed: false,
       },
     ],
+
     documents: [
       {
         id: "d3",
@@ -97,6 +103,8 @@ export const projects: Project[] = [
         size: "980 KB",
       },
     ],
+
+    isArchived: false,
   },
 
   {
@@ -115,6 +123,7 @@ export const projects: Project[] = [
     budget: 250000,
     spent: 132000,
     risk: "High",
+
     milestones: [
       {
         id: "m7",
@@ -129,6 +138,7 @@ export const projects: Project[] = [
         completed: false,
       },
     ],
+
     documents: [
       {
         id: "d4",
@@ -137,6 +147,8 @@ export const projects: Project[] = [
         size: "1.8 MB",
       },
     ],
+
+    isArchived: false,
   },
 
   {
@@ -155,6 +167,7 @@ export const projects: Project[] = [
     budget: 200000,
     spent: 97000,
     risk: "Low",
+
     milestones: [
       {
         id: "m9",
@@ -169,7 +182,10 @@ export const projects: Project[] = [
         completed: false,
       },
     ],
+
     documents: [],
+
+    isArchived: false,
   },
 
   {
@@ -188,6 +204,7 @@ export const projects: Project[] = [
     budget: 150000,
     spent: 142000,
     risk: "Low",
+
     milestones: [
       {
         id: "m11",
@@ -208,6 +225,7 @@ export const projects: Project[] = [
         completed: true,
       },
     ],
+
     documents: [
       {
         id: "d5",
@@ -216,5 +234,7 @@ export const projects: Project[] = [
         size: "650 KB",
       },
     ],
+
+    isArchived: false,
   },
 ];

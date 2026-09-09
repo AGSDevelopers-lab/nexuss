@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useMemo,
+  useState,
+} from "react";
 
 import {
   TaskDialog,
@@ -11,12 +14,17 @@ import {
 
 import type { TaskViewMode } from "./components";
 
-import { tasks as initialTasks } from "./constants/tasks";
+import {
+  tasks as initialTasks,
+} from "./constants/tasks";
+
 import type { Task } from "./types/task";
 
 export default function TasksPage() {
   const [tasks, setTasks] =
-    useState<Task[]>(initialTasks);
+    useState<Task[]>(
+      initialTasks,
+    );
 
   const [search, setSearch] =
     useState("");
@@ -31,10 +39,17 @@ export default function TasksPage() {
     useState("All Projects");
 
   const [viewMode, setViewMode] =
-    useState<TaskViewMode>("list");
+    useState<TaskViewMode>(
+      "list",
+    );
 
   const [dialogOpen, setDialogOpen] =
     useState(false);
+
+  const [editingTask, setEditingTask] =
+    useState<Task | null>(
+      null,
+    );
 
   const handleCreateTask = (
     task: Task,
@@ -47,6 +62,54 @@ export default function TasksPage() {
     setDialogOpen(false);
   };
 
+  const handleEditTask = (
+    task: Task,
+  ) => {
+    setEditingTask(task);
+    setDialogOpen(true);
+  };
+
+  const handleSaveTask = (
+    updatedTask: Task,
+  ) => {
+    setTasks((current) => {
+      const exists =
+        current.some(
+          (item) =>
+            item.id ===
+            updatedTask.id,
+        );
+
+      if (!exists) {
+        return [
+          updatedTask,
+          ...current,
+        ];
+      }
+
+      return current.map(
+        (item) =>
+          item.id ===
+          updatedTask.id
+            ? updatedTask
+            : item,
+      );
+    });
+
+    setEditingTask(null);
+    setDialogOpen(false);
+  };
+
+  const handleOpenCreate = () => {
+    setEditingTask(null);
+    setDialogOpen(true);
+  };
+
+  const availableTasks = useMemo(
+    () => tasks,
+    [tasks],
+  );
+
   return (
     <main className="space-y-6 p-6">
       <TaskHeader
@@ -56,17 +119,27 @@ export default function TasksPage() {
 
       <TaskToolbar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={
+          setSearch
+        }
         status={status}
-        onStatusChange={setStatus}
+        onStatusChange={
+          setStatus
+        }
         priority={priority}
-        onPriorityChange={setPriority}
+        onPriorityChange={
+          setPriority
+        }
         project={project}
-        onProjectChange={setProject}
+        onProjectChange={
+          setProject
+        }
         viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        onCreateTask={() =>
-          setDialogOpen(true)
+        onViewModeChange={
+          setViewMode
+        }
+        onCreateTask={
+          handleOpenCreate
         }
       />
 
@@ -78,12 +151,32 @@ export default function TasksPage() {
         status={status}
         priority={priority}
         project={project}
+        onEditTask={
+          handleEditTask
+        }
       />
 
       <TaskDialog
         open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        onCreateTask={handleCreateTask}
+        onOpenChange={(
+          open,
+        ) => {
+          setDialogOpen(open);
+
+          if (!open) {
+            setEditingTask(null);
+          }
+        }}
+        task={editingTask}
+        existingTasks={
+          availableTasks
+        }
+        onCreateTask={
+          handleCreateTask
+        }
+        onSaveTask={
+          handleSaveTask
+        }
       />
     </main>
   );

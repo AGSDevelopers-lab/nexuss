@@ -1,6 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import {
   FolderKanban,
@@ -9,132 +13,370 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/card";
-
-import { projects as initialProjects } from "./constants/projects";
+import {
+  Card,
+  CardContent,
+} from "@/components/ui/card";
 
 import {
+  projectTemplates as initialProjectTemplates,
+} from "./constants/project-templates";
+
+import {
+  projects as initialProjects,
+} from "./constants/projects";
+
+import {
+  ProjectArchiveDialog,
   ProjectDetailsDialog,
   ProjectDialog,
   ProjectHeader,
   ProjectKanban,
   ProjectTable,
+  ProjectTemplatesDialog,
+  ProjectTemplateDialog,
   ProjectToolbar,
 } from "./components";
 
 import type { Project } from "./types/project";
 
+import type { ProjectTemplate } from "./types/project-template";
+
+import type {
+  ProjectScope,
+} from "./components/project-toolbar";
+
+const PROJECT_STORAGE_KEY =
+  "workforce-projects";
+
+const TEMPLATE_STORAGE_KEY =
+  "workforce-project-templates";
+
 export default function ProjectsPage() {
-   // Project state
- 
-  const [projectList, setProjectList] =
-    useState<Project[]>(initialProjects);
+  const [
+    projectList,
+    setProjectList,
+  ] = useState<Project[]>(
+    initialProjects,
+  );
 
-  const [archivedProjectIds, setArchivedProjectIds] =
-    useState<string[]>([]);
+  const [
+    templateList,
+    setTemplateList,
+  ] = useState<ProjectTemplate[]>(
+    initialProjectTemplates,
+  );
 
-   // Filters / view
- 
-  const [search, setSearch] = useState("");
+  const [
+    hydrated,
+    setHydrated,
+  ] = useState(false);
+
+  const [search, setSearch] =
+    useState("");
 
   const [status, setStatus] =
-    useState<string>("All Status");
+    useState<string>(
+      "All Status",
+    );
 
-  const [priority, setPriority] =
-    useState<string>("All Priority");
+  const [
+    priority,
+    setPriority,
+  ] = useState<string>(
+    "All Priority",
+  );
+
+  const [scope, setScope] =
+    useState<ProjectScope>(
+      "active",
+    );
 
   const [viewMode, setViewMode] =
-    useState<"kanban" | "list">("kanban");
-
-   // Dialog state
- 
-  const [selectedProject, setSelectedProject] =
-    useState<Project | null>(null);
-
-  const [editingProject, setEditingProject] =
-    useState<Project | null>(null);
-
-  const [projectDialogOpen, setProjectDialogOpen] =
-    useState(false);
-
-  const [detailsOpen, setDetailsOpen] =
-    useState(false);
-
-   // Active projects
- 
-  const activeProjectsList = useMemo(() => {
-    return projectList.filter(
-      (project) =>
-        !archivedProjectIds.includes(project.id),
+    useState<"kanban" | "list">(
+      "kanban",
     );
-  }, [projectList, archivedProjectIds]);
 
-   // Filtering
- 
-  const filteredProjects = useMemo(() => {
-    return activeProjectsList.filter((project) => {
+  const [
+    selectedProject,
+    setSelectedProject,
+  ] = useState<Project | null>(
+    null,
+  );
+
+  const [
+    editingProject,
+    setEditingProject,
+  ] = useState<Project | null>(
+    null,
+  );
+
+  const [
+    selectedTemplate,
+    setSelectedTemplate,
+  ] = useState<ProjectTemplate | null>(
+    null,
+  );
+
+  const [
+    editingTemplate,
+    setEditingTemplate,
+  ] = useState<ProjectTemplate | null>(
+    null,
+  );
+
+  const [
+    projectDialogOpen,
+    setProjectDialogOpen,
+  ] = useState(false);
+
+  const [
+    detailsOpen,
+    setDetailsOpen,
+  ] = useState(false);
+
+  const [
+    archiveDialogOpen,
+    setArchiveDialogOpen,
+  ] = useState(false);
+
+  const [
+    projectForArchive,
+    setProjectForArchive,
+  ] = useState<Project | null>(
+    null,
+  );
+
+  const [
+    templatesOpen,
+    setTemplatesOpen,
+  ] = useState(false);
+
+  const [
+    templateDialogOpen,
+    setTemplateDialogOpen,
+  ] = useState(false);
+
+  useEffect(() => {
+    try {
+      const storedProjects =
+        window.localStorage.getItem(
+          PROJECT_STORAGE_KEY,
+        );
+
+      const storedTemplates =
+        window.localStorage.getItem(
+          TEMPLATE_STORAGE_KEY,
+        );
+
+      if (storedProjects) {
+        const parsed =
+          JSON.parse(
+            storedProjects,
+          ) as Project[];
+
+        if (
+          Array.isArray(parsed)
+        ) {
+          setProjectList(
+            parsed.map(
+              (project) => ({
+                ...project,
+                isArchived:
+                  project.isArchived ??
+                  false,
+              }),
+            ),
+          );
+        }
+      }
+
+      if (storedTemplates) {
+        const parsedTemplates =
+          JSON.parse(
+            storedTemplates,
+          ) as ProjectTemplate[];
+
+        if (
+          Array.isArray(
+            parsedTemplates,
+          )
+        ) {
+          setTemplateList(
+            parsedTemplates,
+          );
+        }
+      }
+    } catch {
+      window.localStorage.removeItem(
+        PROJECT_STORAGE_KEY,
+      );
+
+      window.localStorage.removeItem(
+        TEMPLATE_STORAGE_KEY,
+      );
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+
+    window.localStorage.setItem(
+      PROJECT_STORAGE_KEY,
+      JSON.stringify(
+        projectList,
+      ),
+    );
+  }, [
+    projectList,
+    hydrated,
+  ]);
+
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+
+    window.localStorage.setItem(
+      TEMPLATE_STORAGE_KEY,
+      JSON.stringify(
+        templateList,
+      ),
+    );
+  }, [
+    templateList,
+    hydrated,
+  ]);
+
+  const visibleProjects =
+    useMemo(() => {
+      switch (scope) {
+        case "archived":
+          return projectList.filter(
+            (project) =>
+              project.isArchived,
+          );
+
+        case "all":
+          return projectList;
+
+        case "active":
+        default:
+          return projectList.filter(
+            (project) =>
+              !project.isArchived,
+          );
+      }
+    }, [
+      projectList,
+      scope,
+    ]);
+
+  const filteredProjects =
+    useMemo(() => {
       const searchValue =
         search.toLowerCase().trim();
 
-      const matchesSearch =
-        !searchValue ||
-        project.name
-          .toLowerCase()
-          .includes(searchValue) ||
-        project.client
-          .toLowerCase()
-          .includes(searchValue) ||
-        project.manager
-          .toLowerCase()
-          .includes(searchValue);
+      return visibleProjects.filter(
+        (project) => {
+          const matchesSearch =
+            !searchValue ||
+            project.name
+              .toLowerCase()
+              .includes(searchValue) ||
+            project.client
+              .toLowerCase()
+              .includes(searchValue) ||
+            project.manager
+              .toLowerCase()
+              .includes(searchValue) ||
+            project.description
+              .toLowerCase()
+              .includes(searchValue);
 
-      const matchesStatus =
-        status === "All Status" ||
-        project.status === status;
+          const matchesStatus =
+            status === "All Status" ||
+            project.status ===
+              status;
 
-      const matchesPriority =
-        priority === "All Priority" ||
-        project.priority === priority;
+          const matchesPriority =
+            priority ===
+              "All Priority" ||
+            project.priority ===
+              priority;
 
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesPriority
+          return (
+            matchesSearch &&
+            matchesStatus &&
+            matchesPriority
+          );
+        },
       );
-    });
-  }, [
-    activeProjectsList,
-    search,
-    status,
-    priority,
-  ]);
+    }, [
+      visibleProjects,
+      search,
+      status,
+      priority,
+    ]);
 
-   // Statistics
- 
+  const activeProjectsList =
+    projectList.filter(
+      (project) =>
+        !project.isArchived,
+    );
+
+  const archivedProjects =
+    projectList.filter(
+      (project) =>
+        project.isArchived,
+    );
+
   const totalProjects =
     activeProjectsList.length;
 
   const activeProjects =
     activeProjectsList.filter(
       (project) =>
-        project.status === "In Progress",
+        project.status ===
+        "In Progress",
     ).length;
 
   const completedProjects =
     activeProjectsList.filter(
       (project) =>
-        project.status === "Completed",
+        project.status ===
+        "Completed",
     ).length;
 
   const atRiskProjects =
     activeProjectsList.filter(
       (project) =>
-        project.risk === "High" ||
-        project.risk === "Critical",
+        project.risk ===
+          "High" ||
+        project.risk ===
+          "Critical",
     ).length;
 
-   // View project
- 
+  const handleCreateProject =
+    () => {
+      setEditingProject(null);
+      setSelectedTemplate(null);
+      setProjectDialogOpen(true);
+    };
+
+  const handleUseTemplate = (
+    template: ProjectTemplate,
+  ) => {
+    setTemplatesOpen(false);
+    setEditingProject(null);
+    setSelectedTemplate(template);
+    setProjectDialogOpen(true);
+  };
+
   const openProjectDetails = (
     project: Project,
   ) => {
@@ -142,124 +384,188 @@ export default function ProjectsPage() {
     setDetailsOpen(true);
   };
 
-   // Create project
- 
-  const handleCreateProject = () => {
-    setEditingProject(null);
-    setProjectDialogOpen(true);
-  };
-
-   // Edit project
- 
   const openEditDialog = (
     project: Project,
   ) => {
     setEditingProject(project);
+    setSelectedTemplate(null);
     setProjectDialogOpen(true);
   };
 
-   // Save project
- 
   const handleSaveProject = (
     updatedProject: Project,
   ) => {
-    setProjectList((currentProjects) => {
-      const exists = currentProjects.some(
-        (project) =>
-          project.id === updatedProject.id,
-      );
+    setProjectList(
+      (currentProjects) => {
+        const exists =
+          currentProjects.some(
+            (project) =>
+              project.id ===
+              updatedProject.id,
+          );
 
-      if (exists) {
-        return currentProjects.map(
-          (project) =>
-            project.id === updatedProject.id
-              ? updatedProject
-              : project,
-        );
-      }
+        if (exists) {
+          return currentProjects.map(
+            (project) =>
+              project.id ===
+              updatedProject.id
+                ? updatedProject
+                : project,
+          );
+        }
 
-      return [
-        ...currentProjects,
-        updatedProject,
-      ];
-    });
+        return [
+          ...currentProjects,
+          updatedProject,
+        ];
+      },
+    );
+
+    setSelectedProject(
+      (current) =>
+        current?.id ===
+        updatedProject.id
+          ? updatedProject
+          : current,
+    );
 
     setEditingProject(null);
+    setSelectedTemplate(null);
     setProjectDialogOpen(false);
   };
 
-   // Archive project
- 
-  const handleArchiveProject = (
-    project: Project,
-  ) => {
-    const confirmed = window.confirm(
-      `Archive "${project.name}"?\n\nThe project will be removed from the active project views.`,
-    );
+  const requestArchive =
+    (project: Project) => {
+      setProjectForArchive(project);
+      setArchiveDialogOpen(true);
+    };
 
-    if (!confirmed) {
-      return;
-    }
+  const handleArchiveOrRestore =
+    (project: Project) => {
+      setProjectList(
+        (currentProjects) =>
+          currentProjects.map(
+            (item) =>
+              item.id === project.id
+                ? {
+                    ...item,
+                    isArchived:
+                      !item.isArchived,
+                  }
+                : item,
+          ),
+      );
 
-    setArchivedProjectIds(
-      (currentIds) => [
-        ...currentIds,
-        project.id,
-      ],
-    );
+      setSelectedProject(
+        (current) =>
+          current?.id === project.id
+            ? {
+                ...current,
+                isArchived:
+                  !current.isArchived,
+              }
+            : current,
+      );
 
-    if (
-      selectedProject?.id === project.id
-    ) {
-      setSelectedProject(null);
-      setDetailsOpen(false);
-    }
-  };
+      setProjectForArchive(null);
+    };
 
-   // Delete project
- 
-  const handleDeleteProject = (
-    project: Project,
-  ) => {
-    const confirmed = window.confirm(
-      `Delete "${project.name}"?\n\nThis action cannot be undone.`,
-    );
+  const handleDeleteProject =
+    (project: Project) => {
+      const confirmed =
+        window.confirm(
+          `Delete "${project.name}"?\n\nThis permanently removes the project from the current frontend dataset.`,
+        );
 
-    if (!confirmed) {
-      return;
-    }
+      if (!confirmed) {
+        return;
+      }
 
-    setProjectList((currentProjects) =>
-      currentProjects.filter(
-        (item) =>
-          item.id !== project.id,
-      ),
-    );
+      setProjectList(
+        (currentProjects) =>
+          currentProjects.filter(
+            (item) =>
+              item.id !==
+              project.id,
+          ),
+      );
 
-    setArchivedProjectIds(
-      (currentIds) =>
-        currentIds.filter(
-          (id) => id !== project.id,
-        ),
-    );
+      if (
+        selectedProject?.id ===
+        project.id
+      ) {
+        setSelectedProject(null);
+        setDetailsOpen(false);
+      }
 
-    if (
-      selectedProject?.id === project.id
-    ) {
-      setSelectedProject(null);
-      setDetailsOpen(false);
-    }
+      if (
+        editingProject?.id ===
+        project.id
+      ) {
+        setEditingProject(null);
+        setProjectDialogOpen(
+          false,
+        );
+      }
+    };
 
-    if (
-      editingProject?.id === project.id
-    ) {
-      setEditingProject(null);
-      setProjectDialogOpen(false);
-    }
-  };
+  const handleSaveTemplate =
+    (
+      template: ProjectTemplate,
+    ) => {
+      setTemplateList(
+        (currentTemplates) => {
+          const exists =
+            currentTemplates.some(
+              (item) =>
+                item.id ===
+                template.id,
+            );
 
-   // Render
- 
+          if (exists) {
+            return currentTemplates.map(
+              (item) =>
+                item.id ===
+                template.id
+                  ? template
+                  : item,
+            );
+          }
+
+          return [
+            ...currentTemplates,
+            template,
+          ];
+        },
+      );
+
+      setEditingTemplate(null);
+      setTemplateDialogOpen(false);
+    };
+
+  const handleDeleteTemplate =
+    (
+      template: ProjectTemplate,
+    ) => {
+      const confirmed =
+        window.confirm(
+          `Delete "${template.name}"?\n\nProjects already created from this template will not be affected.`,
+        );
+
+      if (!confirmed) {
+        return;
+      }
+
+      setTemplateList(
+        (currentTemplates) =>
+          currentTemplates.filter(
+            (item) =>
+              item.id !==
+              template.id,
+          ),
+      );
+    };
+
   return (
     <main className="space-y-7">
       <ProjectHeader
@@ -267,7 +573,6 @@ export default function ProjectsPage() {
         description="Manage projects, teams, milestones, budgets and delivery progress."
       />
 
-      {/* Overview */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardContent className="flex items-center gap-4 p-5">
@@ -282,6 +587,10 @@ export default function ProjectsPage() {
 
               <p className="text-2xl font-bold">
                 {totalProjects}
+              </p>
+
+              <p className="text-xs text-muted-foreground">
+                {archivedProjects.length} archived
               </p>
             </div>
           </CardContent>
@@ -342,42 +651,78 @@ export default function ProjectsPage() {
         </Card>
       </div>
 
-      {/* Toolbar */}
       <ProjectToolbar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={
+          setSearch
+        }
         status={status}
         onStatusChange={(value) =>
           setStatus(
-            value ?? "All Status",
+            value ??
+              "All Status",
           )
         }
         priority={priority}
-        onPriorityChange={(value) =>
+        onPriorityChange={(
+          value,
+        ) =>
           setPriority(
-            value ?? "All Priority",
+            value ??
+              "All Priority",
           )
         }
+        scope={scope}
+        onScopeChange={setScope}
         viewMode={viewMode}
-        onViewModeChange={setViewMode}
+        onViewModeChange={
+          setViewMode
+        }
         onCreateProject={
           handleCreateProject
         }
+        onOpenTemplates={() =>
+          setTemplatesOpen(true)
+        }
       />
 
-      {/* Project View */}
       {viewMode === "kanban" ? (
         <ProjectKanban
-          projects={filteredProjects}
-          onView={openProjectDetails}
+          projects={
+            filteredProjects
+          }
+          onView={
+            openProjectDetails
+          }
+          onEdit={
+            openEditDialog
+          }
+          onArchive={
+            requestArchive
+          }
+          onRestore={
+            requestArchive
+          }
+          onDelete={
+            handleDeleteProject
+          }
         />
       ) : (
         <ProjectTable
-          projects={filteredProjects}
-          onView={openProjectDetails}
-          onEdit={openEditDialog}
+          projects={
+            filteredProjects
+          }
+          onView={
+            openProjectDetails
+          }
+          onEdit={
+            openEditDialog
+          }
           onArchive={
-            handleArchiveProject
+            requestArchive
+          }
+          onRestore={
+            requestArchive
           }
           onDelete={
             handleDeleteProject
@@ -385,25 +730,130 @@ export default function ProjectsPage() {
         />
       )}
 
-      {/* Create / Edit Project */}
       <ProjectDialog
         project={editingProject}
-        open={projectDialogOpen}
-        onOpenChange={(open) => {
-          setProjectDialogOpen(open);
+        template={
+          selectedTemplate
+        }
+        open={
+          projectDialogOpen
+        }
+        onOpenChange={(
+          open: boolean,
+        ) => {
+          setProjectDialogOpen(
+            open,
+          );
 
           if (!open) {
-            setEditingProject(null);
+            setEditingProject(
+              null,
+            );
+
+            setSelectedTemplate(
+              null,
+            );
           }
         }}
-        onSave={handleSaveProject}
+        onSave={
+          handleSaveProject
+        }
       />
 
-      {/* Project Details */}
       <ProjectDetailsDialog
-        project={selectedProject}
+        project={
+          selectedProject
+        }
         open={detailsOpen}
-        onOpenChange={setDetailsOpen}
+        onOpenChange={
+          setDetailsOpen
+        }
+      />
+
+      <ProjectArchiveDialog
+        project={
+          projectForArchive
+        }
+        open={
+          archiveDialogOpen
+        }
+        onOpenChange={(
+          open: boolean,
+        ) => {
+          setArchiveDialogOpen(
+            open,
+          );
+
+          if (!open) {
+            setProjectForArchive(
+              null,
+            );
+          }
+        }}
+        onConfirm={
+          handleArchiveOrRestore
+        }
+      />
+
+      <ProjectTemplatesDialog
+        open={templatesOpen}
+        onOpenChange={
+          setTemplatesOpen
+        }
+        templates={
+          templateList
+        }
+        onUseTemplate={
+          handleUseTemplate
+        }
+        onCreateTemplate={() => {
+          setEditingTemplate(
+            null,
+          );
+
+          setTemplateDialogOpen(
+            true,
+          );
+        }}
+        onEditTemplate={(
+          template,
+        ) => {
+          setEditingTemplate(
+            template,
+          );
+
+          setTemplateDialogOpen(
+            true,
+          );
+        }}
+        onDeleteTemplate={
+          handleDeleteTemplate
+        }
+      />
+
+      <ProjectTemplateDialog
+        open={
+          templateDialogOpen
+        }
+        onOpenChange={(
+          open: boolean,
+        ) => {
+          setTemplateDialogOpen(
+            open,
+          );
+
+          if (!open) {
+            setEditingTemplate(
+              null,
+            );
+          }
+        }}
+        template={
+          editingTemplate
+        }
+        onSave={
+          handleSaveTemplate
+        }
       />
     </main>
   );

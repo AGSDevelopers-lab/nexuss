@@ -3,7 +3,6 @@ import {
   UserCheck,
   UserMinus,
   UserX,
-  Users,
 } from "lucide-react";
 
 import {
@@ -34,35 +33,40 @@ export function AttendanceSummary({
       value: present,
       icon: UserCheck,
       description: `${attendancePercentage}% attendance`,
-      iconClass: "bg-green-500/10 text-green-500",
+      iconClass:
+        "bg-green-500/10 text-green-500",
     },
     {
       label: "Late Arrivals",
       value: late,
       icon: Clock3,
       description: "Needs attention",
-      iconClass: "bg-yellow-500/10 text-yellow-500",
+      iconClass:
+        "bg-yellow-500/10 text-yellow-500",
     },
     {
       label: "On Leave",
       value: onLeave,
       icon: UserMinus,
       description: "Approved leave",
-      iconClass: "bg-blue-500/10 text-blue-500",
+      iconClass:
+        "bg-blue-500/10 text-blue-500",
     },
     {
       label: "Absent",
       value: absent,
       icon: UserX,
       description: "No attendance",
-      iconClass: "bg-red-500/10 text-red-500",
+      iconClass:
+        "bg-red-500/10 text-red-500",
     },
     {
       label: "Overtime",
       value: `${overtimeHours}h`,
-      icon: Users,
+      icon: Clock3,
       description: "Total overtime",
-      iconClass: "bg-primary/10 text-primary",
+      iconClass:
+        "bg-primary/10 text-primary",
     },
   ];
 

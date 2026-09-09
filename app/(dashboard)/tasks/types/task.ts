@@ -8,11 +8,17 @@ export type TaskStatus =
   | "In Progress"
   | "Completed";
 
-export type TaskRecurrence =
+export type TaskRecurrenceType =
   | "None"
   | "Daily"
   | "Weekly"
   | "Monthly";
+
+export interface TaskRecurrence {
+  type: TaskRecurrenceType;
+  interval: number;
+  endDate?: string;
+}
 
 export interface TaskChecklistItem {
   id: string;
@@ -28,19 +34,41 @@ export interface TaskSubtask {
 
 export interface Task {
   id: string;
+
   title: string;
   description: string;
+
   assignee: string;
   project: string;
+
   dueDate: string;
+
   priority: TaskPriority;
   status: TaskStatus;
+
   estimatedHours: number;
   actualHours: number;
+
   labels: string[];
+
   checklist: TaskChecklistItem[];
+
   subtasks: TaskSubtask[];
-  dependency?: string;
-  recurrence?: TaskRecurrence;
-  watchers?: string[];
+
+  /**
+   * IDs of tasks that must be completed
+   * before this task can proceed.
+   */
+  dependencies: string[];
+
+  /**
+   * Recurrence configuration.
+   */
+  recurrence: TaskRecurrence;
+
+  /**
+   * Users who should receive updates
+   * about this task.
+   */
+  watchers: string[];
 }

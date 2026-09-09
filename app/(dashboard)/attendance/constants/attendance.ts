@@ -1,6 +1,7 @@
 import type {
   AttendanceHeatmapEmployee,
   AttendanceRecord,
+  AttendanceShift,
 } from "../types/attendance";
 
 export const attendanceRecords: AttendanceRecord[] = [
@@ -33,10 +34,10 @@ export const attendanceRecords: AttendanceRecord[] = [
     workingHours: "09h 00m",
     overtimeHours: "00h 00m",
     lateMinutes: 0,
-    earlyExitMinutes: 0,
+    earlyExitMinutes: 5,
     status: "Present",
     correctionStatus: "None",
-    notes: "",
+    notes: "Left slightly before shift end.",
   },
   {
     id: "3",
@@ -146,5 +147,52 @@ export const heatmapEmployees: AttendanceHeatmapEmployee[] = [
       "Present",
       "Present",
     ],
+  },
+];
+
+export const attendanceShifts: AttendanceShift[] = [
+  {
+    id: "shift-1",
+    name: "General",
+    startTime: "09:00",
+    endTime: "18:00",
+    breakDuration: 60,
+    gracePeriod: 10,
+    workingHours: 8,
+    assignedEmployees: 32,
+    status: "Active",
+  },
+  {
+    id: "shift-2",
+    name: "Morning",
+    startTime: "08:00",
+    endTime: "17:00",
+    breakDuration: 60,
+    gracePeriod: 10,
+    workingHours: 8,
+    assignedEmployees: 18,
+    status: "Active",
+  },
+  {
+    id: "shift-3",
+    name: "Evening",
+    startTime: "13:00",
+    endTime: "22:00",
+    breakDuration: 60,
+    gracePeriod: 10,
+    workingHours: 8,
+    assignedEmployees: 9,
+    status: "Active",
+  },
+  {
+    id: "shift-4",
+    name: "Night",
+    startTime: "22:00",
+    endTime: "07:00",
+    breakDuration: 60,
+    gracePeriod: 15,
+    workingHours: 8,
+    assignedEmployees: 6,
+    status: "Inactive",
   },
 ];
