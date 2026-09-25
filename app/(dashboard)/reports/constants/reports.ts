@@ -1,0 +1,58 @@
+import type { Report } from "../types/report";
+
+export const reports: Report[] = [
+  {
+    id: "1",
+    name: "Monthly Attendance Report",
+    category: "Attendance",
+    generatedBy: "Admin",
+    generatedOn: "05 Aug 2026",
+    status: "Generated",
+    format: "PDF",
+  },
+  {
+    id: "2",
+    name: "Leave Summary",
+    category: "Leave",
+    generatedBy: "HR",
+    generatedOn: "03 Aug 2026",
+    status: "Scheduled",
+    format: "Excel",
+  },
+  {
+    id: "3",
+    name: "Department Performance Report",
+    category: "Department",
+    generatedBy: "Admin",
+    generatedOn: "02 Aug 2026",
+    status: "Generated",
+    format: "Excel",
+  },
+  {
+    id: "4",
+    name: "Employee Productivity Report",
+    category: "Employee Productivity",
+    generatedBy: "Manager",
+    generatedOn: "01 Aug 2026",
+    status: "Generated",
+    format: "PDF",
+  },
+  {
+    id: "5",
+    name: "Project Performance Report",
+    category: "Project Performance",
+    generatedBy: "Manager",
+    generatedOn: "31 Jul 2026",
+    status: "Generated",
+    format: "PDF",
+  },
+  {
+    id: "6",
+    name: "Employee Performance",
+    category: "Employee Productivity",
+    generatedBy: "Manager",
+    generatedOn: "30 Jul 2026",
+    status: "Failed",
+    format: "Excel",
+  },
+];

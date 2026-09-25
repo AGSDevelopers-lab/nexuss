@@ -1,0 +1,58 @@
+import type { Notification } from "../types/notification";
+
+export const notifications: Notification[] = [
+  {
+    id: "1",
+    title: "Leave Request Submitted",
+    message: "Priya Sharma submitted a Sick Leave request.",
+    category: "Leave",
+    priority: "High",
+    createdAt: "05 Aug 2026 • 10:30 AM",
+    status: "Unread",
+  },
+  {
+    id: "2",
+    title: "Attendance Updated",
+    message: "Today's attendance has been finalized.",
+    category: "Attendance",
+    priority: "Medium",
+    createdAt: "05 Aug 2026 • 09:00 AM",
+    status: "Read",
+  },
+  {
+    id: "3",
+    title: "Task Assigned",
+    message: "You have been assigned a new task.",
+    category: "Task",
+    priority: "High",
+    createdAt: "04 Aug 2026 • 06:15 PM",
+    status: "Unread",
+  },
+  {
+    id: "4",
+    title: "Project Deadline Reminder",
+    message: "The Workforce Hub project deadline is approaching.",
+    category: "Project",
+    priority: "Medium",
+    createdAt: "04 Aug 2026 • 03:30 PM",
+    status: "Unread",
+  },
+  {
+    id: "5",
+    title: "Employee Profile Updated",
+    message: "Employee information was successfully updated.",
+    category: "Employee",
+    priority: "Low",
+    createdAt: "03 Aug 2026 • 11:20 AM",
+    status: "Read",
+  },
+  {
+    id: "6",
+    title: "System Maintenance",
+    message: "Scheduled system maintenance is planned for tonight.",
+    category: "System",
+    priority: "High",
+    createdAt: "02 Aug 2026 • 05:00 PM",
+    status: "Read",
+  },
+];

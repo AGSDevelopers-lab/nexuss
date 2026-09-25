@@ -1,12 +1,12 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -21,10 +21,7 @@ function formatSegment(segment: string) {
 export function AppBreadcrumb() {
   const pathname = usePathname();
 
-  const segments = pathname
-    .split("/")
-    .filter(Boolean)
-    .filter((segment) => segment !== "dashboard");
+  const segments = pathname.split("/").filter(Boolean);
 
   return (
     <Breadcrumb>
@@ -35,24 +32,24 @@ export function AppBreadcrumb() {
               Dashboard
             </BreadcrumbPage>
           ) : (
-            <Link href="/dashboard">
-              <BreadcrumbLink>Dashboard</BreadcrumbLink>
+            <Link
+              href="/"
+              className="transition-colors hover:text-foreground"
+            >
+              Dashboard
             </Link>
           )}
         </BreadcrumbItem>
 
         {segments.map((segment, index) => {
-          const href = `/dashboard/${segments
+          const href = `/${segments
             .slice(0, index + 1)
             .join("/")}`;
 
           const isLast = index === segments.length - 1;
 
           return (
-            <div
-              key={href}
-              className="flex items-center"
-            >
+            <React.Fragment key={href}>
               <BreadcrumbSeparator />
 
               <BreadcrumbItem>
@@ -61,14 +58,15 @@ export function AppBreadcrumb() {
                     {formatSegment(segment)}
                   </BreadcrumbPage>
                 ) : (
-                  <Link href={href}>
-                    <BreadcrumbLink>
-                      {formatSegment(segment)}
-                    </BreadcrumbLink>
+                  <Link
+                    href={href}
+                    className="transition-colors hover:text-foreground"
+                  >
+                    {formatSegment(segment)}
                   </Link>
                 )}
               </BreadcrumbItem>
-            </div>
+            </React.Fragment>
           );
         })}
       </BreadcrumbList>

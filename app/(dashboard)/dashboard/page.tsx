@@ -1,14 +1,64 @@
-export default function DashboardPage() {
-  return (
-    <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-border">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold">
-          Dashboard
-        </h1>
+import { format } from "date-fns";
 
-        <p className="mt-2 text-muted-foreground">
-          Your dashboard will be built here.
-        </p>
+import {
+  AttendanceTrend,
+  Celebrations,
+  DashboardHeader,
+  LeaveDistribution,
+  Notifications,
+  PendingApprovals,
+  QuickActions,
+  RecentActivity,
+  StatsGrid,
+  TodaysSchedule,
+  TodaysSnapshot,
+  UpcomingEvents,
+  WorkforceOverview,
+  LeaveBalanceSummary,
+} from "./components";
+
+export default function DashboardPage() {
+  const currentDate = format(
+    new Date(),
+    "EEEE, dd MMMM yyyy"
+  );
+
+  return (
+    <div className="space-y-8">
+      <DashboardHeader currentDate={currentDate} />
+
+      <StatsGrid />
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
+          <RecentActivity />
+          <TodaysSnapshot />
+        </div>
+
+        <div className="space-y-6">
+          <PendingApprovals />
+          <QuickActions />
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <UpcomingEvents />
+        <WorkforceOverview />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <AttendanceTrend />
+        <LeaveDistribution />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <TodaysSchedule />
+        <Celebrations />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Notifications />
+        <LeaveBalanceSummary />
       </div>
     </div>
   );

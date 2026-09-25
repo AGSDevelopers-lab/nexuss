@@ -1,8 +1,9 @@
 "use client";
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { AppBreadcrumb } from "./app-breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NotificationDropdown } from "./notification-dropdown";
 import {
   Avatar,
   AvatarFallback,
@@ -36,14 +37,7 @@ export function AppHeader() {
             className="h-10 w-80 rounded-xl pl-10"
           />
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative rounded-xl"
-        >
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-destructive" />
-        </Button>
+        <NotificationDropdown />
         <Button
           variant="ghost"
           className="h-10 rounded-xl px-2"
