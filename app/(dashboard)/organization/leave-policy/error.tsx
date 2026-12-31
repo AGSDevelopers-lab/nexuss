@@ -9,7 +9,7 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
       <h2 className="text-2xl font-semibold">
         Unable to load Leave Policy
       </h2>
@@ -21,6 +21,6 @@ export default function Error({
       <Button onClick={reset}>
         Try Again
       </Button>
-    </main>
+    </div>
   );
 }

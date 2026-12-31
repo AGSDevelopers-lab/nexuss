@@ -56,9 +56,7 @@ export function BreakPolicyCard({
                 value={lunchBreak}
                 onChange={(event) =>
                   onLunchBreakChange(
-                    Number(
-                      event.target.value,
-                    ) || 0,
+                    Math.max(0, Number(event.target.value) || 0),
                   )
                 }
               />

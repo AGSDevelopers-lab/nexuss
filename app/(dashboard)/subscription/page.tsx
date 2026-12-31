@@ -4,6 +4,7 @@ import {
   useState,
 } from "react";
 
+import { formatDisplayDate } from "@/lib/date-utils";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 
 import {
@@ -147,11 +148,17 @@ export default function SubscriptionPage() {
         amountDue:
           price,
 
-        nextBillingDate:
-          billingInterval ===
-          "Monthly"
-            ? "01 Sep 2026"
-            : "01 Aug 2027",
+        nextBillingDate: (() => {
+          const next = new Date();
+          if (billingInterval === "Monthly") {
+            next.setMonth(next.getMonth() + 1);
+          } else {
+            next.setFullYear(next.getFullYear() + 1);
+          }
+          return formatDisplayDate(
+            `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`,
+          );
+        })(),
 
         autoRenew: true,
       },
@@ -269,7 +276,7 @@ export default function SubscriptionPage() {
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <BillingHeader />
 
       <CurrentPlanCard
@@ -383,6 +390,6 @@ export default function SubscriptionPage() {
           setPaymentDetailsOpen
         }
       />
-    </main>
+    </div>
   );
 }

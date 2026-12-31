@@ -4,6 +4,8 @@ import {
   useState,
 } from "react";
 
+import { toast } from "sonner";
+
 import {
   CompanyActions,
   CompanyHeader,
@@ -98,11 +100,12 @@ export default function CompanyProfilePage() {
       setCompany(company);
       setHasChanges(false);
       setSaving(false);
+      toast.success("Company profile saved locally.");
     }, 400);
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <CompanyHeader
         title="Company Profile"
         description="Manage your organization's profile, registration details, contact information and regional settings."
@@ -149,6 +152,6 @@ export default function CompanyProfilePage() {
           Unsaved changes
         </p>
       )}
-    </main>
+    </div>
   );
 }

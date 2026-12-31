@@ -30,6 +30,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import {
+  formatDisplayDate,
+  toIsoDateString,
+} from "@/lib/date-utils";
+
 import type {
   Holiday,
   HolidayType,
@@ -48,82 +53,12 @@ interface AddHolidayDialogProps {
   ) => void;
 }
 
-function toInputDate(
-  date: string,
-) {
-  if (!date) {
-    return "";
-  }
-
-  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
-  if (isoMatch) {
-    return date.trim();
-  }
-
-  const match = date.match(
-    /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/,
-  );
-
-  if (match) {
-    const [, day, month, year] =
-      match;
-
-    const monthIndex = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ].findIndex((m) => m.toLowerCase() === month.toLowerCase());
-
-    if (monthIndex !== -1) {
-      return `${year}-${String(
-        monthIndex + 1,
-      ).padStart(2, "0")}-${day.padStart(2, "0")}`;
-    }
-  }
-
-  const parsed = new Date(date);
-
-  if (!Number.isNaN(parsed.getTime())) {
-    return `${parsed.getFullYear()}-${String(
-      parsed.getMonth() + 1,
-    ).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
-  }
-
-  return "";
+function toInputDate(date: string) {
+  return toIsoDateString(date);
 }
 
-function formatHolidayDate(
-  value: string,
-) {
-  if (!value) {
-    return "";
-  }
-
-  const date = new Date(
-    `${value}T00:00:00`,
-  );
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleDateString(
-    "en-GB",
-    {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    },
-  );
+function formatHolidayDate(value: string) {
+  return formatDisplayDate(value);
 }
 
 function getDayName(

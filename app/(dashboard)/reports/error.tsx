@@ -10,7 +10,7 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
       <h2 className="text-2xl font-semibold">
         Unable to load Reports
       </h2>
@@ -22,6 +22,6 @@ export default function Error({
       <Button onClick={reset}>
         Try Again
       </Button>
-    </main>
+    </div>
   );
 }

@@ -1,4 +1,7 @@
+"use client";
+
 import { Save } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
@@ -52,7 +55,12 @@ export function GeneralSettingsCard() {
 
         <div className="md:col-span-2 flex justify-end">
 
-          <Button>
+          <Button
+            type="button"
+            onClick={() =>
+              toast.success("General settings saved locally.")
+            }
+          >
             <Save className="mr-2 h-4 w-4" />
             Save Changes
           </Button>

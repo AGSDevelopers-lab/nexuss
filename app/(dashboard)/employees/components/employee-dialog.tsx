@@ -5,6 +5,12 @@ import {
 } from "react";
 
 import {
+  formatDisplayDate,
+  getLocalTodayIso,
+  toIsoDateString,
+} from "@/lib/date-utils";
+
+import {
   UserPlus,
 } from "lucide-react";
 
@@ -94,7 +100,7 @@ function EmployeeDialogInner({
     useState<EmploymentType>(employee?.employmentType ?? "Full Time");
 
   const [joinDate, setJoinDate] =
-    useState(employee?.joinDate ?? "");
+    useState(toIsoDateString(employee?.joinDate ?? ""));
 
   const [status, setStatus] =
     useState<EmployeeStatus>(employee?.status ?? "Active");
@@ -353,9 +359,6 @@ function EmployeeDialogInner({
       return;
     }
 
-    const now =
-      new Date().toISOString();
-
     const timeline =
       employee?.timeline ??
       [];
@@ -392,8 +395,9 @@ function EmployeeDialogInner({
         "Not specified",
 
       joinDate:
-        joinDate.trim() ||
-        "Not specified",
+        joinDate.trim()
+          ? formatDisplayDate(joinDate.trim())
+          : "Not specified",
 
       status,
 
@@ -442,13 +446,9 @@ function EmployeeDialogInner({
                   "Joined the organization",
                 description:
                   `Joined as ${designation.trim()} in ${department}.`,
-                date:
-                  joinDate ||
-                  new Date(
-                    now,
-                  ).toLocaleDateString(
-                    "en-IN",
-                  ),
+                date: formatDisplayDate(
+                  joinDate.trim() || getLocalTodayIso(),
+                ),
               },
             ],
     };

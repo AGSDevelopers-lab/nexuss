@@ -5,6 +5,11 @@ import {
 } from "react";
 
 import {
+  formatDisplayDate,
+  toIsoDateString,
+} from "@/lib/date-utils";
+
+import {
   CalendarDays,
   FileText,
   Users,
@@ -121,18 +126,12 @@ function ProjectDialogInner({
   const [
     startDate,
     setStartDate,
-  ] = useState(project?.startDate ?? "");
+  ] = useState(toIsoDateString(project?.startDate ?? ""));
 
   const [
     deadline,
     setDeadline,
-  ] = useState(
-    project
-      ? project.deadline === "Not specified"
-        ? ""
-        : project.deadline
-      : "",
-  );
+  ] = useState(toIsoDateString(project?.deadline ?? ""));
 
   const [
     budget,
@@ -156,10 +155,15 @@ function ProjectDialogInner({
         : "",
   );
 
+  const hasInvalidDateRange = Boolean(
+    startDate && deadline && deadline < startDate,
+  );
+
   const handleSave = () => {
     if (
       !name.trim() ||
-      !manager.trim()
+      !manager.trim() ||
+      hasInvalidDateRange
     ) {
       return;
     }
@@ -194,16 +198,17 @@ function ProjectDialogInner({
         manager.trim(),
 
       teamSize:
-        Number(teamSize) || 0,
+        Math.max(0, Number(teamSize) || 0),
 
       startDate:
-        startDate ||
-        project?.startDate,
+        startDate
+          ? formatDisplayDate(startDate)
+          : project?.startDate,
 
       deadline:
-        deadline ||
-        project?.deadline ||
-        "Not specified",
+        deadline
+          ? formatDisplayDate(deadline)
+          : (project?.deadline || "Not specified"),
 
       priority,
 
@@ -218,7 +223,7 @@ function ProjectDialogInner({
       risk,
 
       budget:
-        Number(budget) || 0,
+        Math.max(0, Number(budget) || 0),
 
       spent:
         project?.spent ?? 0,
@@ -448,6 +453,7 @@ function ProjectDialogInner({
                 <Input
                   type="date"
                   value={deadline}
+                  min={startDate || undefined}
                   onChange={(event) =>
                     setDeadline(
                       event.target.value,
@@ -456,6 +462,11 @@ function ProjectDialogInner({
                   className="pl-10"
                 />
               </div>
+              {hasInvalidDateRange && (
+                <p className="text-xs text-destructive">
+                  Deadline must be on or after Start Date.
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -532,7 +543,8 @@ function ProjectDialogInner({
             type="button"
             disabled={
               !name.trim() ||
-              !manager.trim()
+              !manager.trim() ||
+              hasInvalidDateRange
             }
             onClick={handleSave}
           >

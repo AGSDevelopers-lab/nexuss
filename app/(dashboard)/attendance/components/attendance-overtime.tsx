@@ -13,38 +13,13 @@ import {
 } from "@/components/ui/card";
 
 import type { AttendanceRecord } from "../types/attendance";
+import {
+  formatHoursDuration as formatHours,
+  parseHoursDuration as parseHours,
+} from "@/lib/date-utils";
 
 interface AttendanceOvertimeProps {
   records: AttendanceRecord[];
-}
-
-function parseHours(value: string) {
-  const match =
-    value.match(/(\d+)h(?:\s*(\d+)m)?/i);
-
-  if (!match) {
-    return 0;
-  }
-
-  return (
-    Number(match[1] ?? 0) +
-    Number(match[2] ?? 0) / 60
-  );
-}
-
-function formatHours(value: number) {
-  const hours = Math.floor(value);
-  const minutes = Math.round(
-    (value - hours) * 60,
-  );
-
-  return `${String(hours).padStart(
-    2,
-    "0",
-  )}h ${String(minutes).padStart(
-    2,
-    "0",
-  )}m`;
 }
 
 export function AttendanceOvertime({

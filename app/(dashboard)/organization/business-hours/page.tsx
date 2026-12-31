@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 
 import {
   AttendanceRulesCard,
@@ -94,6 +95,7 @@ export default function BusinessHoursPage() {
       setSavedSettings(nextSettings);
       setSettings(nextSettings);
       setSaving(false);
+      toast.success("Business hours updated locally.");
     }, 400);
   };
 
@@ -107,7 +109,7 @@ export default function BusinessHoursPage() {
   };
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <BusinessHoursHeader
         title="Business Hours"
         description="Configure your organization's working schedule, attendance rules and break policies."
@@ -168,6 +170,6 @@ export default function BusinessHoursPage() {
         onCancel={handleCancel}
         onSave={handleSave}
       />
-    </main>
+    </div>
   );
 }

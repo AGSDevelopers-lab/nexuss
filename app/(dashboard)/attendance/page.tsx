@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { getLocalTodayIso, parseHoursDuration } from "@/lib/date-utils";
 
 import {
   AttendanceAnalytics,
@@ -168,37 +169,8 @@ export default function AttendancePage() {
 
   const overtimeHours =
     records.reduce(
-      (total, record) => {
-        if (
-          !record.overtimeHours ||
-          record.overtimeHours === "--"
-        ) {
-          return total;
-        }
-
-        const match =
-          record.overtimeHours.match(
-            /(\d+)h(?:\s*(\d+)m)?/i,
-          );
-
-        if (!match) {
-          return total;
-        }
-
-        const hours = Number(
-          match[1] ?? 0,
-        );
-
-        const minutes = Number(
-          match[2] ?? 0,
-        );
-
-        return (
-          total +
-          hours +
-          minutes / 60
-        );
-      },
+      (total, record) =>
+        total + parseHoursDuration(record.overtimeHours),
       0,
     );
 
@@ -270,10 +242,7 @@ export default function AttendancePage() {
 
     link.href = url;
 
-    link.download =
-      `attendance-${new Date()
-        .toISOString()
-        .slice(0, 10)}.csv`;
+    link.download = `attendance-${getLocalTodayIso()}.csv`;
 
     document.body.appendChild(link);
 
@@ -487,7 +456,7 @@ export default function AttendancePage() {
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <AttendanceHeader
         title="Attendance"
         description="Monitor employee attendance, working hours, shifts and attendance patterns."
@@ -594,6 +563,6 @@ export default function AttendancePage() {
         record={editingRecord}
         onSave={handleSaveAttendance}
       />
-    </main>
+    </div>
   );
 }

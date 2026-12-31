@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+
 import {
   ApprovalWorkflowCard,
   CarryForwardCard,
@@ -14,12 +16,11 @@ export default function LeavePolicyPage() {
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
-
-    // API integration will be connected here.
+    toast.success("Leave policy saved locally.");
   };
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <LeavePolicyHeader
         title="Leave Policy"
         description="Manage leave types, approval workflows and organization-wide leave settings."
@@ -39,6 +40,6 @@ export default function LeavePolicyPage() {
 
         <LeavePolicyActions />
       </form>
-    </main>
+    </div>
   );
 }

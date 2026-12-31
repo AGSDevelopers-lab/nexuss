@@ -64,6 +64,11 @@ export function RolesToolbar({
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:shrink-0">
           <Select
             value={type}
+            items={{
+              "All Types": "All Types",
+              System: "System Roles",
+              Custom: "Custom Roles",
+            }}
             onValueChange={(value) =>
               onTypeChange(
                 value ?? "All Types",

@@ -105,7 +105,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <NotificationHeader />
 
       <NotificationToolbar
@@ -137,6 +137,6 @@ export default function NotificationsPage() {
           </Button>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

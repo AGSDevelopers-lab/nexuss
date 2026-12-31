@@ -478,7 +478,7 @@ export default function ProjectsPage() {
     };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <ProjectHeader
         title="Projects"
         description="Manage projects, teams, milestones, budgets and delivery progress."
@@ -766,6 +766,6 @@ export default function ProjectsPage() {
           handleSaveTemplate
         }
       />
-    </main>
+    </div>
   );
 }

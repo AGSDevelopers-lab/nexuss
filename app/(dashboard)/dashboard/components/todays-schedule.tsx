@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { todaysSchedule } from "../constants/todays-schedule";
@@ -10,10 +11,13 @@ export function TodaysSchedule() {
       title="Today's Schedule"
       description="Meetings, interviews and important sessions"
       action={
-        <button className="flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:text-primary/80">
+        <Link
+          href="/leave"
+          className="flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+        >
           View Calendar
           <ArrowRight className="h-4 w-4" />
-        </button>
+        </Link>
       }
     >
       {todaysSchedule.length === 0 ? (

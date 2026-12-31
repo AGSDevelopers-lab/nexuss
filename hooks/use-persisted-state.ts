@@ -54,9 +54,14 @@ export function usePersistedState<T>(
       return fallback;
     }
 
-    const raw = window.localStorage.getItem(key);
-    const cached = snapshotCache.get(key);
+    let raw: string | null = null;
+    try {
+      raw = window.localStorage.getItem(key);
+    } catch {
+      return fallback;
+    }
 
+    const cached = snapshotCache.get(key);
     if (raw === null) {
       if (cached && cached.raw === null) {
         return cached.value as T;
@@ -72,15 +77,13 @@ export function usePersistedState<T>(
     try {
       const parsed = JSON.parse(raw) as unknown;
       if (validate && !validate(parsed)) {
-        window.localStorage.removeItem(key);
-        snapshotCache.set(key, { raw: null, value: fallback });
+        snapshotCache.set(key, { raw, value: fallback });
         return fallback;
       }
       snapshotCache.set(key, { raw, value: parsed });
       return parsed as T;
     } catch {
-      window.localStorage.removeItem(key);
-      snapshotCache.set(key, { raw: null, value: fallback });
+      snapshotCache.set(key, { raw, value: fallback });
       return fallback;
     }
   }, [key, fallback, validate]);
@@ -103,7 +106,11 @@ export function usePersistedState<T>(
       const serialized = JSON.stringify(nextValue);
 
       if (typeof window !== "undefined") {
-        window.localStorage.setItem(key, serialized);
+        try {
+          window.localStorage.setItem(key, serialized);
+        } catch {
+          // Ignore storage quota / privacy mode write failures
+        }
         snapshotCache.set(key, { raw: serialized, value: nextValue });
         window.dispatchEvent(
           new CustomEvent(STORAGE_SYNC_EVENT, { detail: { key } }),

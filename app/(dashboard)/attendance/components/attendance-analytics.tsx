@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card";
 
 import type { AttendanceRecord } from "../types/attendance";
+import { parseHoursDuration as parseHours } from "@/lib/date-utils";
 
 interface AttendanceAnalyticsProps {
   records: AttendanceRecord[];
@@ -24,20 +25,6 @@ interface DepartmentStat {
   total: number;
   attended: number;
   attendanceRate: number;
-}
-
-function parseHours(value: string) {
-  const match =
-    value.match(/(\d+)h(?:\s*(\d+)m)?/i);
-
-  if (!match) {
-    return 0;
-  }
-
-  return (
-    Number(match[1] ?? 0) +
-    Number(match[2] ?? 0) / 60
-  );
 }
 
 export function AttendanceAnalytics({

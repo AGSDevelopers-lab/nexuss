@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 import { upcomingEvents } from "../constants/events";
@@ -13,6 +16,8 @@ export function UpcomingEvents() {
         <Button
           variant="outline"
           size="sm"
+          nativeButton={false}
+          render={<Link href="/organization/holiday-calendar" />}
         >
           Calendar
         </Button>

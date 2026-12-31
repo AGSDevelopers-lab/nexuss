@@ -6,6 +6,15 @@ import {
 
 import { CalendarPlus } from "lucide-react";
 
+import {
+  formatDisplayDate,
+  formatHoursDuration,
+  formatTime12h,
+  parseHoursDuration,
+  toIsoDateString,
+  toTime24h,
+} from "@/lib/date-utils";
+
 import { Button } from "@/components/ui/button";
 
 import {
@@ -76,17 +85,13 @@ function AttendanceDialogInner({
     useState(record?.shift ?? "General");
 
   const [date, setDate] =
-    useState(record?.date ?? "");
+    useState(toIsoDateString(record?.date ?? ""));
 
   const [checkIn, setCheckIn] =
-    useState(
-      record && record.checkIn !== "--" ? record.checkIn : "",
-    );
+    useState(toTime24h(record?.checkIn ?? ""));
 
   const [checkOut, setCheckOut] =
-    useState(
-      record && record.checkOut !== "--" ? record.checkOut : "",
-    );
+    useState(toTime24h(record?.checkOut ?? ""));
 
   const [status, setStatus] =
     useState<AttendanceStatus>(
@@ -95,7 +100,9 @@ function AttendanceDialogInner({
 
   const [overtime, setOvertime] =
     useState(
-      record && record.overtimeHours !== "--" ? record.overtimeHours : "0",
+      record && record.overtimeHours !== "--"
+        ? String(parseHoursDuration(record.overtimeHours))
+        : "0",
     );
 
   const [notes, setNotes] =
@@ -165,38 +172,7 @@ function AttendanceDialogInner({
     };
 
   const formatOvertime =
-    () => {
-      const numericValue =
-        Number(overtime);
-
-      if (
-        !Number.isFinite(
-          numericValue,
-        ) ||
-        numericValue <= 0
-      ) {
-        return "00h 00m";
-      }
-
-      const hours =
-        Math.floor(
-          numericValue,
-        );
-
-      const minutes =
-        Math.round(
-          (numericValue - hours) *
-            60,
-        );
-
-      return `${String(hours).padStart(
-        2,
-        "0",
-      )}h ${String(minutes).padStart(
-        2,
-        "0",
-      )}m`;
-    };
+    () => formatHoursDuration(parseHoursDuration(overtime));
 
   const handleSave = () => {
     if (
@@ -211,10 +187,10 @@ function AttendanceDialogInner({
       calculateWorkingHours();
 
     const normalizedCheckIn =
-      checkIn || "--";
+      checkIn ? formatTime12h(checkIn) : "--";
 
     const normalizedCheckOut =
-      checkOut || "--";
+      checkOut ? formatTime12h(checkOut) : "--";
 
     const newRecord: AttendanceRecord = {
       id:
@@ -231,7 +207,7 @@ function AttendanceDialogInner({
 
       shift,
 
-      date,
+      date: formatDisplayDate(date),
 
       checkIn:
         normalizedCheckIn,
@@ -484,11 +460,14 @@ function AttendanceDialogInner({
               min="0"
               step="0.25"
               value={overtime}
-              onChange={(event) =>
+              onChange={(event) => {
+                const val = Number(event.target.value);
                 setOvertime(
-                  event.target.value,
-                )
-              }
+                  event.target.value === "" || (Number.isFinite(val) && val < 0)
+                    ? "0"
+                    : event.target.value,
+                );
+              }}
               placeholder="0"
             />
 

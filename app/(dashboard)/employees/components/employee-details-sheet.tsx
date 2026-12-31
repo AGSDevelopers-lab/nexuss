@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/sheet";
 
 import { Badge } from "@/components/ui/badge";
+import { parseFlexibleDateMs } from "@/lib/date-utils";
 
 import type { Employee } from "../types/employee";
 
@@ -402,12 +403,8 @@ export function EmployeeDetailsSheet({
                   .slice()
                   .sort(
                     (a, b) =>
-                      new Date(
-                        b.date,
-                      ).getTime() -
-                      new Date(
-                        a.date,
-                      ).getTime(),
+                      parseFlexibleDateMs(b.date) -
+                      parseFlexibleDateMs(a.date),
                   )
                   .map((event) => (
                     <div

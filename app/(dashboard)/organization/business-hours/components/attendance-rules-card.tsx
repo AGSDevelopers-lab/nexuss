@@ -140,8 +140,8 @@ function NumberField({
 
           onChange(
             Number.isFinite(parsed)
-              ? parsed
-              : 0,
+              ? Math.max(min, parsed)
+              : min,
           );
         }}
       />

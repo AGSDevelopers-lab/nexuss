@@ -290,7 +290,7 @@ export default function EmployeesPage() {
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <EmployeeHeader
         title="Employees"
         description="Manage complete employee profiles, employment information, workforce history and assigned resources."
@@ -354,6 +354,6 @@ export default function EmployeesPage() {
         }}
         onSave={handleSave}
       />
-    </main>
+    </div>
   );
 }

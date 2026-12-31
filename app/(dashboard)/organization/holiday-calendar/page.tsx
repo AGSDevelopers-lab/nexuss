@@ -17,32 +17,10 @@ import {
 } from "./constants/holidays";
 
 import type { Holiday } from "./types/holiday";
+import { parseFlexibleDateMs } from "@/lib/date-utils";
 
 function parseHolidayDate(date: string) {
-  const [day, month, year] =
-    date.split(" ");
-
-  const months: Record<
-    string,
-    string
-  > = {
-    Jan: "01",
-    Feb: "02",
-    Mar: "03",
-    Apr: "04",
-    May: "05",
-    Jun: "06",
-    Jul: "07",
-    Aug: "08",
-    Sep: "09",
-    Oct: "10",
-    Nov: "11",
-    Dec: "12",
-  };
-
-  return new Date(
-    `${year}-${months[month]}-${day}`,
-  ).getTime();
+  return parseFlexibleDateMs(date);
 }
 
 export default function HolidayCalendarPage() {
@@ -185,7 +163,7 @@ export default function HolidayCalendarPage() {
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <HolidayCalendarHeader
         title="Holiday Calendar"
         description="Manage organization holidays, observances and company-wide events."
@@ -225,6 +203,6 @@ export default function HolidayCalendarPage() {
         }}
         onSave={handleSaveHoliday}
       />
-    </main>
+    </div>
   );
 }

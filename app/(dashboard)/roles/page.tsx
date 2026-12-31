@@ -277,7 +277,7 @@ export default function RolesPage() {
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <RolesHeader
         title="Roles & Permissions"
         description="Manage user roles and define module and action-level access permissions across the organization."
@@ -330,6 +330,6 @@ export default function RolesPage() {
         }}
         onSave={handleSave}
       />
-    </main>
+    </div>
   );
 }

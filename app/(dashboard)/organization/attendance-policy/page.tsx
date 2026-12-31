@@ -9,7 +9,7 @@ import {
 
 export default function AttendancePolicyPage() {
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <AttendancePolicyHeader
         title="Attendance Policy"
         description="Configure attendance tracking, timing rules, security restrictions and overtime policies."
@@ -24,6 +24,6 @@ export default function AttendancePolicyPage() {
       <OvertimeSettingsCard />
 
       <AttendancePolicyActions />
-    </main>
+    </div>
   );
 }

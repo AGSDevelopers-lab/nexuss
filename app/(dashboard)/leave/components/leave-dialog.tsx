@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { CalendarPlus } from "lucide-react";
 
-import {
-  CalendarPlus,
-} from "lucide-react";
+import { getLocalTodayIso } from "@/lib/date-utils";
 
 import { Button } from "@/components/ui/button";
 
@@ -117,12 +116,17 @@ function LeaveDialogInner({
       : days;
   };
 
+  const hasInvalidRange = Boolean(
+    fromDate && toDate && toDate < fromDate,
+  );
+
   const handleSave = () => {
     if (
       !employeeId ||
       !employeeName ||
       !fromDate ||
       !toDate ||
+      hasInvalidRange ||
       !reason
     ) {
       return;
@@ -146,10 +150,7 @@ function LeaveDialogInner({
       status:
         leave?.status ?? "Pending",
       appliedOn:
-        leave?.appliedOn ??
-        new Date()
-          .toISOString()
-          .split("T")[0],
+        leave?.appliedOn ?? getLocalTodayIso(),
       approvedBy:
         leave?.approvedBy,
     };
@@ -357,6 +358,7 @@ function LeaveDialogInner({
             <Input
               type="date"
               value={toDate}
+              min={fromDate || undefined}
               onChange={(event) =>
                 setToDate(
                   event.target.value,
@@ -376,6 +378,12 @@ function LeaveDialogInner({
                 ? "day"
                 : "days"}
             </p>
+
+            {hasInvalidRange && (
+              <p className="mt-1 text-xs text-destructive">
+                To Date must be on or after From Date.
+              </p>
+            )}
           </div>
 
           <div className="space-y-2 md:col-span-2">
@@ -408,6 +416,7 @@ function LeaveDialogInner({
 
           <Button
             type="button"
+            disabled={hasInvalidRange}
             onClick={handleSave}
           >
             {leave

@@ -80,22 +80,26 @@ export function RenewalCard({
             </p>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Automatically renew the current subscription at the end of each billing period.
+              {subscription.status === "Cancelled"
+                ? "Automatic renewal is disabled because the subscription is cancelled."
+                : "Automatically renew the current subscription at the end of each billing period."}
             </p>
           </div>
 
           <button
             type="button"
             role="switch"
+            aria-label="Automatic Renewal"
             aria-checked={
               subscription.autoRenew
             }
+            disabled={subscription.status === "Cancelled"}
             onClick={() =>
               onToggleAutoRenew(
                 !subscription.autoRenew,
               )
             }
-            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
               subscription.autoRenew
                 ? "bg-primary"
                 : "bg-muted"
@@ -113,11 +117,15 @@ export function RenewalCard({
 
         <div className="flex justify-end">
           <Button
+            type="button"
             variant="outline"
+            disabled={subscription.status === "Cancelled"}
             className="text-destructive hover:text-destructive"
             onClick={onCancel}
           >
-            Cancel Subscription
+            {subscription.status === "Cancelled"
+              ? "Subscription Cancelled"
+              : "Cancel Subscription"}
           </Button>
         </div>
       </CardContent>

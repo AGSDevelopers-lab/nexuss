@@ -42,7 +42,16 @@ export function LeaveDistribution() {
               ))}
             </Pie>
 
-            <Tooltip />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "var(--popover)",
+                borderColor: "var(--border)",
+                color: "var(--popover-foreground)",
+                borderRadius: "0.75rem",
+              }}
+              itemStyle={{ color: "var(--popover-foreground)" }}
+              labelStyle={{ color: "var(--muted-foreground)" }}
+            />
           </PieChart>
         </ResponsiveContainer>
       </div>

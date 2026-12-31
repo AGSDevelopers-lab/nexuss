@@ -4,6 +4,8 @@ import {
   useState,
 } from "react";
 
+import { getLocalTodayDisplay } from "@/lib/date-utils";
+
 import {
   FolderPlus,
 } from "lucide-react";
@@ -90,10 +92,7 @@ function FolderDialogInner({
       category,
       description:
         description.trim(),
-      createdAt:
-        new Date().toLocaleDateString(
-          "en-IN",
-        ),
+      createdAt: getLocalTodayDisplay(),
     });
 
     onOpenChange(false);
@@ -180,6 +179,9 @@ function FolderDialogInner({
 
             <Select
               value={parentId}
+              items={Object.fromEntries(
+                folders.map((folder) => [folder.id, folder.name]),
+              )}
               onValueChange={(value) =>
                 setParentId(
                   value ??

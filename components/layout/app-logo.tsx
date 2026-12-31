@@ -7,12 +7,12 @@ export function AppLogo() {
   return (
     <Link
       href="/dashboard"
-      className="flex items-center gap-3 rounded-lg transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary"
+      className="flex items-center gap-3 rounded-lg transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary group-data-[collapsible=icon]:justify-center"
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
         <Building2 className="h-5 w-5" />
       </div>
-      <div className="flex flex-col leading-tight">
+      <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
         <span className="text-sm font-semibold tracking-tight text-foreground">
           {APP_NAME}
         </span>

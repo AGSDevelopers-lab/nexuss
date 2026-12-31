@@ -232,7 +232,7 @@ export default function DepartmentsPage() {
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <DepartmentsHeader
         title="Departments"
         description="Manage departments, reporting structure, teams, assigned projects and department performance."
@@ -294,6 +294,6 @@ export default function DepartmentsPage() {
         }}
         onSave={handleSave}
       />
-    </main>
+    </div>
   );
 }

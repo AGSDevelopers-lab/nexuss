@@ -1,5 +1,8 @@
 "use client";
 
+import { toast } from "sonner";
+import { formatDisplayDate, toIsoDateString } from "@/lib/date-utils";
+
 import {
   useState,
 } from "react";
@@ -139,7 +142,7 @@ function TaskDialogInner({
   ] = useState<TaskPriority>(task?.priority ?? "Medium");
 
   const [dueDate, setDueDate] =
-    useState(task?.dueDate ?? "");
+    useState(toIsoDateString(task?.dueDate ?? ""));
 
   const [
     estimatedHours,
@@ -170,7 +173,7 @@ function TaskDialogInner({
   const [
     recurrenceEndDate,
     setRecurrenceEndDate,
-  ] = useState(task?.recurrence?.endDate ?? "");
+  ] = useState(toIsoDateString(task?.recurrence?.endDate ?? ""));
 
   const [watchers, setWatchers] =
     useState<string[]>(() => [...(task?.watchers ?? [])]);
@@ -249,7 +252,7 @@ function TaskDialogInner({
       !project ||
       !dueDate
     ) {
-      window.alert(
+      toast.error(
         "Please fill in Task Name, Assignee, Project and Due Date.",
       );
 
@@ -276,8 +279,7 @@ function TaskDialogInner({
               parsedInterval,
             ...(recurrenceEndDate
               ? {
-                  endDate:
-                    recurrenceEndDate,
+                  endDate: formatDisplayDate(recurrenceEndDate),
                 }
               : {}),
           };
@@ -297,7 +299,7 @@ function TaskDialogInner({
 
       project,
 
-      dueDate,
+      dueDate: formatDisplayDate(dueDate),
 
       priority,
 
@@ -329,13 +331,10 @@ function TaskDialogInner({
 
     if (isEditing) {
       onSaveTask?.(savedTask);
+    } else if (onCreateTask) {
+      onCreateTask(savedTask);
     } else {
-      onCreateTask?.(
-        savedTask,
-      );
-      onSaveTask?.(
-        savedTask,
-      );
+      onSaveTask?.(savedTask);
     }
 
     handleOpenChange(false);
@@ -535,11 +534,14 @@ function TaskDialogInner({
                 value={
                   estimatedHours
                 }
-                onChange={(event) =>
+                onChange={(event) => {
+                  const val = Number(event.target.value);
                   setEstimatedHours(
-                    event.target.value,
-                  )
-                }
+                    event.target.value !== "" && Number.isFinite(val) && val < 0
+                      ? "0"
+                      : event.target.value,
+                  );
+                }}
                 placeholder="8"
               />
             </div>

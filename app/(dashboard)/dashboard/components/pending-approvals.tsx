@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 import { pendingApprovals } from "../constants/pending-approvals";
@@ -10,7 +13,12 @@ export function PendingApprovals() {
       title="Pending Approvals"
       description="Items awaiting your action"
       action={
-        <Button variant="outline" size="sm">
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          render={<Link href="/leave" />}
+        >
           View All
         </Button>
       }

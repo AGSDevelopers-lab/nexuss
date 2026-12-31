@@ -5,6 +5,7 @@ import {
   useState,
 } from "react";
 
+import { getLocalTodayDisplay } from "@/lib/date-utils";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 
 import {
@@ -328,10 +329,7 @@ export default function DocumentsPage() {
               ? {
                   ...document,
                   permissions,
-                  updatedAt:
-                    new Date().toLocaleDateString(
-                      "en-IN",
-                    ),
+                  updatedAt: getLocalTodayDisplay(),
                 }
               : document,
         ),
@@ -414,7 +412,7 @@ export default function DocumentsPage() {
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <DocumentHeader
         onUpload={handleUpload}
         onCreateFolder={() =>
@@ -527,6 +525,6 @@ export default function DocumentsPage() {
           handleCreateFolder
         }
       />
-    </main>
+    </div>
   );
 }

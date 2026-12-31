@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+
+import { toIsoDateString } from "@/lib/date-utils";
 
 import { Button } from "@/components/ui/button";
 
@@ -49,8 +52,32 @@ function formatDate(
 export function LeaveCalendar({
   requests,
 }: LeaveCalendarProps) {
-  const year = 2026;
-  const month = 7;
+  const today = new Date();
+  const todayYear = today.getFullYear();
+  const todayMonth = today.getMonth();
+  const todayDay = today.getDate();
+
+  const [viewCursor, setViewCursor] = useState(() => ({
+    year: 2026,
+    month: 7,
+  }));
+  const { year, month } = viewCursor;
+
+  const goPrevMonth = () => {
+    setViewCursor((curr) =>
+      curr.month === 0
+        ? { year: curr.year - 1, month: 11 }
+        : { year: curr.year, month: curr.month - 1 },
+    );
+  };
+
+  const goNextMonth = () => {
+    setViewCursor((curr) =>
+      curr.month === 11
+        ? { year: curr.year + 1, month: 0 }
+        : { year: curr.year, month: curr.month + 1 },
+    );
+  };
 
   const firstDay = new Date(
     year,
@@ -88,9 +115,12 @@ export function LeaveCalendar({
     );
 
     return requests.filter((leave) => {
+      const from = toIsoDateString(leave.fromDate);
+      const to = toIsoDateString(leave.toDate);
       return (
-        leave.fromDate <= currentDate &&
-        leave.toDate >= currentDate &&
+        Boolean(from && to) &&
+        from <= currentDate &&
+        to >= currentDate &&
         leave.status === "Approved"
       );
     });
@@ -115,6 +145,8 @@ export function LeaveCalendar({
               variant="ghost"
               size="icon"
               type="button"
+              aria-label="Previous month"
+              onClick={goPrevMonth}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -127,6 +159,8 @@ export function LeaveCalendar({
               variant="ghost"
               size="icon"
               type="button"
+              aria-label="Next month"
+              onClick={goNextMonth}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -173,7 +207,9 @@ export function LeaveCalendar({
               >
                 <span
                   className={`text-xs font-medium ${
-                    day === 11
+                    day === todayDay &&
+                    month === todayMonth &&
+                    year === todayYear
                       ? "flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground"
                       : "text-muted-foreground"
                   }`}

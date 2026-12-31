@@ -8,6 +8,7 @@ import {
 import {
   LeaveAnalytics,
   LeaveCalendar,
+  LeaveDetailsDialog,
   LeaveDialog,
   LeaveHeader,
   LeaveSummary,
@@ -53,6 +54,18 @@ export default function LeavePage() {
   const [
     leaveDialogOpen,
     setLeaveDialogOpen,
+  ] = useState(false);
+
+  const [
+    viewingLeave,
+    setViewingLeave,
+  ] = useState<LeaveRequest | null>(
+    null,
+  );
+
+  const [
+    detailsDialogOpen,
+    setDetailsDialogOpen,
   ] = useState(false);
 
   // ---------------------------------------------------------------------------
@@ -286,19 +299,8 @@ export default function LeavePage() {
   const handleView = (
     leave: LeaveRequest,
   ) => {
-    window.alert(
-      [
-        `Employee: ${leave.employeeName}`,
-        `Department: ${leave.department}`,
-        `Leave Type: ${leave.leaveType}`,
-        `Duration: ${leave.duration}`,
-        `From: ${leave.fromDate}`,
-        `To: ${leave.toDate}`,
-        `Total Days: ${leave.totalDays}`,
-        `Status: ${leave.status}`,
-        `Reason: ${leave.reason}`,
-      ].join("\n"),
-    );
+    setViewingLeave(leave);
+    setDetailsDialogOpen(true);
   };
 
   // ---------------------------------------------------------------------------
@@ -306,7 +308,7 @@ export default function LeavePage() {
   // ---------------------------------------------------------------------------
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <LeaveHeader
         title="Leave Management"
         description="Review employee leave requests, approvals, balances and company leave activity."
@@ -373,6 +375,17 @@ export default function LeavePage() {
         }}
         onSave={handleSaveLeave}
       />
-    </main>
+
+      <LeaveDetailsDialog
+        leave={viewingLeave}
+        open={detailsDialogOpen}
+        onOpenChange={(open) => {
+          setDetailsDialogOpen(open);
+          if (!open) {
+            setViewingLeave(null);
+          }
+        }}
+      />
+    </div>
   );
 }

@@ -24,7 +24,7 @@ export function ModulePlaceholder({
   icon: Icon,
 }: ModulePlaceholderProps) {
   return (
-    <main className="flex min-h-[70vh] items-center justify-center">
+    <div className="flex min-h-[70vh] items-center justify-center">
       <Card className="w-full max-w-2xl">
         <CardHeader className="items-center text-center">
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
@@ -69,6 +69,6 @@ export function ModulePlaceholder({
           </Button>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

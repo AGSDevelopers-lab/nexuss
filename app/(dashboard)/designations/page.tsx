@@ -253,7 +253,7 @@ export default function DesignationsPage() {
   };
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
       <DesignationHeader
         title="Designations"
         description="Manage job titles, grades and organizational hierarchy."
@@ -319,6 +319,6 @@ export default function DesignationsPage() {
         }}
         onSave={handleSave}
       />
-    </main>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { notifications } from "@/app/(dashboard)/dashboard/constants/notifications";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +13,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+const NOTIFICATION_ROUTES: Record<string, string> = {
+  leave: "/leave",
+  attendance: "/attendance",
+  payroll: "/organization/financial-settings",
+  birthday: "/organization/holiday-calendar",
+};
+
 export function NotificationDropdown() {
+  const router = useRouter();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-accent">
@@ -49,6 +58,11 @@ export function NotificationDropdown() {
           return (
             <DropdownMenuItem
               key={notification.id}
+              onClick={() =>
+                router.push(
+                  NOTIFICATION_ROUTES[notification.id] ?? "/notifications",
+                )
+              }
               className="flex cursor-pointer items-start gap-3 rounded-lg px-3 py-3"
             >
               <div
@@ -81,7 +95,10 @@ export function NotificationDropdown() {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem className="justify-center rounded-lg py-2 font-semibold text-primary">
+        <DropdownMenuItem
+          onClick={() => router.push("/notifications")}
+          className="justify-center rounded-lg py-2 font-semibold text-primary"
+        >
           View All Notifications
         </DropdownMenuItem>
       </DropdownMenuContent>

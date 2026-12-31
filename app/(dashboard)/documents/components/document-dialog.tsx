@@ -4,6 +4,8 @@ import {
   useState,
 } from "react";
 
+import { getLocalTodayDisplay } from "@/lib/date-utils";
+
 import {
   FilePlus2,
 } from "lucide-react";
@@ -126,18 +128,14 @@ function DocumentDialogInner({
           description:
             description.trim(),
           owner: owner.trim(),
-          updatedAt:
-            new Date()
-              .toLocaleDateString(
-                "en-IN",
-              ),
+          updatedAt: getLocalTodayDisplay(),
         };
 
       onSave(updatedDocument);
       return;
     }
 
-    const now = new Date();
+    const todayDisplay = getLocalTodayDisplay();
 
     const newDocument: DocumentRecord =
       {
@@ -157,14 +155,8 @@ function DocumentDialogInner({
           description.trim(),
         owner: owner.trim(),
         createdBy: "Admin",
-        createdAt:
-          now.toLocaleDateString(
-            "en-IN",
-          ),
-        updatedAt:
-          now.toLocaleDateString(
-            "en-IN",
-          ),
+        createdAt: todayDisplay,
+        updatedAt: todayDisplay,
         status: "Active",
 
         versions: [
@@ -174,10 +166,7 @@ function DocumentDialogInner({
             fileName:
               fileName.trim(),
             uploadedBy: "Admin",
-            uploadedAt:
-              now.toLocaleDateString(
-                "en-IN",
-              ),
+            uploadedAt: todayDisplay,
             size: "0 KB",
             notes:
               "Initial document upload.",
@@ -338,6 +327,9 @@ function DocumentDialogInner({
 
             <Select
               value={folderId}
+              items={Object.fromEntries(
+                availableFolders.map((folder) => [folder.id, folder.name]),
+              )}
               onValueChange={(value) =>
                 setFolderId(
                   value ?? "",

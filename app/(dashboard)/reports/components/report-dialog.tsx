@@ -32,12 +32,16 @@ interface ReportDialogProps {
     name: string;
     category: string;
     format: "PDF" | "Excel";
+    fromDate?: string;
+    toDate?: string;
   }) => void;
 
   onSchedule?: (data: {
     name: string;
     category: string;
     format: "PDF" | "Excel";
+    fromDate?: string;
+    toDate?: string;
     frequency: string;
     day: string;
     time: string;
@@ -58,6 +62,10 @@ export function ReportDialog({
     useState<"PDF" | "Excel">("PDF");
 
   const [name, setName] = useState("");
+
+  const [fromDate, setFromDate] = useState("");
+
+  const [toDate, setToDate] = useState("");
 
   const [scheduleEnabled, setScheduleEnabled] =
     useState(false);
@@ -90,8 +98,14 @@ export function ReportDialog({
     }));
   };
 
+  const hasInvalidRange = Boolean(
+    fromDate && toDate && toDate < fromDate,
+  );
+
   const resetForm = () => {
     setName("");
+    setFromDate("");
+    setToDate("");
     setReportType("Attendance");
     setFormat("PDF");
     setScheduleEnabled(false);
@@ -102,6 +116,10 @@ export function ReportDialog({
   };
 
   const handleSubmit = () => {
+    if (hasInvalidRange) {
+      return;
+    }
+
     const generatedName =
       name.trim() ||
       `${reportType} Report`;
@@ -111,6 +129,8 @@ export function ReportDialog({
         name: generatedName,
         category: reportType,
         format,
+        fromDate: fromDate || undefined,
+        toDate: toDate || undefined,
         frequency,
         day,
         time,
@@ -121,6 +141,8 @@ export function ReportDialog({
         name: generatedName,
         category: reportType,
         format,
+        fromDate: fromDate || undefined,
+        toDate: toDate || undefined,
       });
     }
 
@@ -182,6 +204,14 @@ export function ReportDialog({
 
             <Select
               value={reportType}
+              items={{
+                Attendance: "Attendance",
+                Leave: "Leave",
+                Department: "Department",
+                "Employee Productivity": "Employee Productivity",
+                "Project Performance": "Project Performance",
+                Custom: "Custom Report",
+              }}
               onValueChange={(value) =>
                 value !== null && setReportType(value)
               }
@@ -225,7 +255,13 @@ export function ReportDialog({
                 From
               </Label>
 
-              <Input type="date" />
+              <Input
+                type="date"
+                value={fromDate}
+                onChange={(event) =>
+                  setFromDate(event.target.value)
+                }
+              />
             </div>
 
             <div className="space-y-2">
@@ -233,8 +269,21 @@ export function ReportDialog({
                 To
               </Label>
 
-              <Input type="date" />
+              <Input
+                type="date"
+                value={toDate}
+                min={fromDate || undefined}
+                onChange={(event) =>
+                  setToDate(event.target.value)
+                }
+              />
             </div>
+
+            {hasInvalidRange && (
+              <p className="text-xs text-destructive md:col-span-2">
+                End date must be on or after start date.
+              </p>
+            )}
           </div>
 
           {/* Report Data */}
@@ -480,7 +529,10 @@ export function ReportDialog({
             Cancel
           </Button>
 
-          <Button onClick={handleSubmit}>
+          <Button
+            disabled={hasInvalidRange}
+            onClick={handleSubmit}
+          >
             {scheduleEnabled
               ? "Schedule Report"
               : "Generate"}

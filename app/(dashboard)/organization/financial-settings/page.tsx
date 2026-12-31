@@ -9,7 +9,7 @@ import {
 
 export default function FinancialSettingsPage() {
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <FinancialSettingsHeader
         title="Financial Settings"
         description="Configure payroll, taxation, employee benefits and payslip preferences."
@@ -24,6 +24,6 @@ export default function FinancialSettingsPage() {
       <PayslipSettingsCard />
 
       <FinancialSettingsActions />
-    </main>
+    </div>
   );
 }

@@ -111,7 +111,7 @@ export default function TasksPage() {
   );
 
   return (
-    <main className="space-y-6 p-6">
+    <div className="space-y-6 p-6">
       <TaskHeader
         title="Tasks"
         description="Create, assign and track work across your organization."
@@ -178,6 +178,6 @@ export default function TasksPage() {
           handleSaveTask
         }
       />
-    </main>
+    </div>
   );
 }

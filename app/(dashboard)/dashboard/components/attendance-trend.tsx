@@ -25,18 +25,35 @@ export function AttendanceTrend() {
           height="100%"
         >
           <LineChart data={attendanceTrend}>
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
 
-            <XAxis dataKey="day" />
+            <XAxis
+              dataKey="day"
+              stroke="var(--muted-foreground)"
+              tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+            />
 
-            <YAxis domain={[80, 100]} />
+            <YAxis
+              domain={[80, 100]}
+              stroke="var(--muted-foreground)"
+              tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+            />
 
-            <Tooltip />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "var(--popover)",
+                borderColor: "var(--border)",
+                color: "var(--popover-foreground)",
+                borderRadius: "0.75rem",
+              }}
+              itemStyle={{ color: "var(--popover-foreground)" }}
+              labelStyle={{ color: "var(--muted-foreground)" }}
+            />
 
             <Line
               type="monotone"
               dataKey="attendance"
-              stroke="var(--color-primary)"
+              stroke="var(--primary)"
               strokeWidth={3}
               dot={{ r: 4 }}
             />

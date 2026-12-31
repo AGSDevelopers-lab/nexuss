@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -39,6 +42,8 @@ export function DashboardHeader({
       <Button
         size="lg"
         className="gap-2 rounded-xl"
+        nativeButton={false}
+        render={<Link href="/employees" />}
       >
         <Plus className="h-4 w-4" />
         Add Employee

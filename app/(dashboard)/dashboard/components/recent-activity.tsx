@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +18,8 @@ export function RecentActivity() {
         <Button
           variant="ghost"
           size="sm"
+          nativeButton={false}
+          render={<Link href="/notifications" />}
         >
           View All
           <ArrowRight className="ml-2 h-4 w-4" />

@@ -377,6 +377,48 @@ export function TaskTable({
     setSubtaskOpen(false);
   };
 
+  const toggleChecklistItem = (
+    taskId: string,
+    itemId: string,
+  ) => {
+    const toggleList = (task: Task) => ({
+      ...task,
+      checklist: task.checklist.map((item) =>
+        item.id === itemId
+          ? { ...item, completed: !item.completed }
+          : item,
+      ),
+    });
+
+    setTasks((current) =>
+      current.map((task) => (task.id === taskId ? toggleList(task) : task)),
+    );
+    setSelectedTask((current) =>
+      current?.id === taskId ? toggleList(current) : current,
+    );
+  };
+
+  const toggleSubtaskItem = (
+    taskId: string,
+    subtaskId: string,
+  ) => {
+    const toggleList = (task: Task) => ({
+      ...task,
+      subtasks: task.subtasks.map((item) =>
+        item.id === subtaskId
+          ? { ...item, completed: !item.completed }
+          : item,
+      ),
+    });
+
+    setTasks((current) =>
+      current.map((task) => (task.id === taskId ? toggleList(task) : task)),
+    );
+    setSelectedTask((current) =>
+      current?.id === taskId ? toggleList(current) : current,
+    );
+  };
+
   const getDependencyTask = (
     dependencyId: string,
   ) => {
@@ -834,14 +876,22 @@ export function TaskTable({
                     <div className="space-y-2">
                       {selectedTask.checklist.map(
                         (item) => (
-                          <div
+                          <button
                             key={item.id}
-                            className="flex items-center gap-2 text-sm"
+                            type="button"
+                            onClick={() =>
+                              toggleChecklistItem(
+                                selectedTask.id,
+                                item.id,
+                              )
+                            }
+                            aria-pressed={item.completed}
+                            className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm transition-colors hover:bg-muted/60"
                           >
                             <CheckSquare
                               className={
                                 item.completed
-                                  ? "h-4 w-4"
+                                  ? "h-4 w-4 text-primary"
                                   : "h-4 w-4 text-muted-foreground"
                               }
                             />
@@ -855,7 +905,7 @@ export function TaskTable({
                             >
                               {item.title}
                             </span>
-                          </div>
+                          </button>
                         ),
                       )}
                     </div>
@@ -882,14 +932,22 @@ export function TaskTable({
                     <div className="space-y-2">
                       {selectedTask.subtasks.map(
                         (item) => (
-                          <div
+                          <button
                             key={item.id}
-                            className="flex items-center gap-2 text-sm"
+                            type="button"
+                            onClick={() =>
+                              toggleSubtaskItem(
+                                selectedTask.id,
+                                item.id,
+                              )
+                            }
+                            aria-pressed={item.completed}
+                            className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm transition-colors hover:bg-muted/60"
                           >
                             <CheckSquare
                               className={
                                 item.completed
-                                  ? "h-4 w-4"
+                                  ? "h-4 w-4 text-primary"
                                   : "h-4 w-4 text-muted-foreground"
                               }
                             />
@@ -903,7 +961,7 @@ export function TaskTable({
                             >
                               {item.title}
                             </span>
-                          </div>
+                          </button>
                         ),
                       )}
                     </div>

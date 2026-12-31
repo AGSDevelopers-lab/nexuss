@@ -17,7 +17,7 @@ export default function Error({
   reset,
 }: ErrorProps) {
   return (
-    <main className="flex min-h-[60vh] items-center justify-center">
+    <div className="flex min-h-[60vh] items-center justify-center">
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
         <AlertTriangle className="h-12 w-12 text-destructive" />
 
@@ -36,6 +36,6 @@ export default function Error({
           Try Again
         </Button>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,3 +1,6 @@
+"use client";
+
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 interface LeavePolicyActionsProps {
@@ -12,6 +15,7 @@ export function LeavePolicyActions({
       <Button
         variant="outline"
         type="button"
+        onClick={() => toast.info("No pending changes discarded.")}
       >
         Cancel
       </Button>

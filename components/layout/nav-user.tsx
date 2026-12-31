@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   ChevronsUpDown,
   LogOut,
@@ -26,6 +28,7 @@ import {
 import { User } from "@/types/user";
 
 export function NavUser() {
+  const router = useRouter();
   // TODO: Replace with Zustand auth store
   const user: User = {
     id: "1",
@@ -96,12 +99,12 @@ export function NavUser() {
         <DropdownMenuSeparator />
 
         <DropdownMenuGroup>
-          <DropdownMenuItem disabled>
+          <DropdownMenuItem onClick={() => router.push("/organization/company")}>
             <UserCircle className="mr-2 h-4 w-4" />
             Profile
           </DropdownMenuItem>
 
-          <DropdownMenuItem disabled>
+          <DropdownMenuItem onClick={() => router.push("/settings")}>
             <Settings className="mr-2 h-4 w-4" />
             Settings
           </DropdownMenuItem>
@@ -109,7 +112,12 @@ export function NavUser() {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem className="text-destructive focus:text-destructive">
+        <DropdownMenuItem
+          onClick={() =>
+            toast.info("Session sign-out will connect to backend auth.")
+          }
+          className="text-destructive focus:text-destructive"
+        >
           <LogOut className="mr-2 h-4 w-4" />
           Sign Out
         </DropdownMenuItem>

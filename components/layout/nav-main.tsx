@@ -89,7 +89,7 @@ function NavigationNode({
             toggleMenu(menuKey)
           }
           className={cn(
-            "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+            "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2",
             childActive
               ? "text-foreground"
               : "text-muted-foreground",
@@ -104,20 +104,20 @@ function NavigationNode({
           >
             <item.icon className="h-5 w-5 shrink-0" />
 
-            <span>{item.title}</span>
+            <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
           </div>
 
           {isOpen ? (
-            <ChevronDown className="h-4 w-4 shrink-0" />
+            <ChevronDown className="h-4 w-4 shrink-0 group-data-[collapsible=icon]:hidden" />
           ) : (
-            <ChevronRight className="h-4 w-4 shrink-0" />
+            <ChevronRight className="h-4 w-4 shrink-0 group-data-[collapsible=icon]:hidden" />
           )}
         </button>
 
         {isOpen && (
           <div
             className={cn(
-              "mt-1 flex flex-col gap-1",
+              "mt-1 flex flex-col gap-1 group-data-[collapsible=icon]:hidden",
               level === 0
                 ? "ml-9"
                 : "ml-7 border-l pl-3",
@@ -151,8 +151,9 @@ function NavigationNode({
   return (
     <Link
       href={item.href ?? "#"}
+      title={item.title}
       className={cn(
-        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2",
         active
           ? "bg-primary text-primary-foreground"
           : "text-muted-foreground hover:bg-accent",
@@ -160,7 +161,7 @@ function NavigationNode({
     >
       <item.icon className="h-5 w-5 shrink-0" />
 
-      <span>{item.title}</span>
+      <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
     </Link>
   );
 }

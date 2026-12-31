@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import { getLocalTodayDisplay } from "@/lib/date-utils";
+
 import {
   ReportHeader,
   ReportToolbar,
@@ -79,13 +81,15 @@ export default function ReportsPage() {
     name: string;
     category: string;
     format: "PDF" | "Excel";
+    fromDate?: string;
+    toDate?: string;
   }) => {
     const newReport: Report = {
       id: crypto.randomUUID(),
       name: data.name,
       category: data.category as ReportCategory,
       generatedBy: "Admin",
-      generatedOn: "05 Aug 2026",
+      generatedOn: getLocalTodayDisplay(),
       status: "Generated",
       format: data.format,
     };
@@ -100,6 +104,8 @@ export default function ReportsPage() {
     name: string;
     category: string;
     format: "PDF" | "Excel";
+    fromDate?: string;
+    toDate?: string;
     frequency: string;
     day: string;
     time: string;
@@ -110,7 +116,7 @@ export default function ReportsPage() {
       name: data.name,
       category: data.category as ReportCategory,
       generatedBy: "Admin",
-      generatedOn: "05 Aug 2026",
+      generatedOn: getLocalTodayDisplay(),
       status: "Scheduled",
       format: data.format,
     };
@@ -130,7 +136,7 @@ export default function ReportsPage() {
   };
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <ReportHeader />
 
@@ -153,6 +159,6 @@ export default function ReportsPage() {
         reports={filteredReports}
         onDelete={handleDelete}
       />
-    </main>
+    </div>
   );
 }

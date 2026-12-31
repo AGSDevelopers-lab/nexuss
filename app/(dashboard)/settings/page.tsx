@@ -12,7 +12,7 @@ import {
 
 export default function SettingsPage() {
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
 
       <SettingsHeader
         title="Settings"
@@ -23,22 +23,36 @@ export default function SettingsPage() {
 
       <div className="grid gap-6">
 
-        <GeneralSettingsCard />
+        <div id="settings-general" className="scroll-mt-6">
+          <GeneralSettingsCard />
+        </div>
 
-        <SecuritySettingsCard />
+        <div id="settings-security" className="scroll-mt-6">
+          <SecuritySettingsCard />
+        </div>
 
-        <NotificationSettingsCard />
+        <div id="settings-notifications" className="scroll-mt-6">
+          <NotificationSettingsCard />
+        </div>
 
-        <AppearanceSettingsCard />
+        <div id="settings-appearance" className="scroll-mt-6">
+          <AppearanceSettingsCard />
+        </div>
 
-        <IntegrationsCard />
+        <div id="settings-integrations" className="scroll-mt-6">
+          <IntegrationsCard />
+        </div>
 
-        <BackupCard />
+        <div id="settings-backup" className="scroll-mt-6">
+          <BackupCard />
+        </div>
 
-        <ApiKeysCard />
+        <div id="settings-api-keys" className="scroll-mt-6">
+          <ApiKeysCard />
+        </div>
 
       </div>
 
-    </main>
+    </div>
   );
 }

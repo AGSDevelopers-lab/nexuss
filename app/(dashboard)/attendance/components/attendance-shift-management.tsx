@@ -103,11 +103,11 @@ function ShiftDialogInner({
       startTime,
       endTime,
       breakDuration:
-        Number(breakDuration) || 0,
+        Math.max(0, Number(breakDuration) || 0),
       gracePeriod:
-        Number(gracePeriod) || 0,
+        Math.max(0, Number(gracePeriod) || 0),
       workingHours:
-        Number(workingHours) || 0,
+        Math.max(0, Number(workingHours) || 0),
       assignedEmployees:
         shift?.assignedEmployees ?? 0,
       status,
