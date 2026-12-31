@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -46,7 +45,16 @@ interface AttendanceDialogProps {
   ) => void;
 }
 
-export function AttendanceDialog({
+export function AttendanceDialog(props: AttendanceDialogProps) {
+  return (
+    <AttendanceDialogInner
+      key={props.open ? (props.record?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function AttendanceDialogInner({
   open,
   onOpenChange,
   record,
@@ -56,94 +64,42 @@ export function AttendanceDialog({
     Boolean(record);
 
   const [employeeId, setEmployeeId] =
-    useState("");
+    useState(record?.employeeId ?? "");
 
   const [employeeName, setEmployeeName] =
-    useState("");
+    useState(record?.employeeName ?? "");
 
   const [department, setDepartment] =
-    useState("Engineering");
+    useState(record?.department ?? "Engineering");
 
   const [shift, setShift] =
-    useState("General");
+    useState(record?.shift ?? "General");
 
   const [date, setDate] =
-    useState("");
+    useState(record?.date ?? "");
 
   const [checkIn, setCheckIn] =
-    useState("");
+    useState(
+      record && record.checkIn !== "--" ? record.checkIn : "",
+    );
 
   const [checkOut, setCheckOut] =
-    useState("");
+    useState(
+      record && record.checkOut !== "--" ? record.checkOut : "",
+    );
 
   const [status, setStatus] =
     useState<AttendanceStatus>(
-      "Present",
+      record?.status ?? "Present",
     );
 
   const [overtime, setOvertime] =
-    useState("0");
+    useState(
+      record && record.overtimeHours !== "--" ? record.overtimeHours : "0",
+    );
 
   const [notes, setNotes] =
-    useState("");
-
-  useEffect(() => {
-    if (record) {
-      setEmployeeId(
-        record.employeeId,
-      );
-
-      setEmployeeName(
-        record.employeeName,
-      );
-
-      setDepartment(
-        record.department,
-      );
-
-      setShift(record.shift);
-
-      setDate(
-        record.date,
-      );
-
-      setCheckIn(
-        record.checkIn === "--"
-          ? ""
-          : record.checkIn,
-      );
-
-      setCheckOut(
-        record.checkOut === "--"
-          ? ""
-          : record.checkOut,
-      );
-
-      setStatus(record.status);
-
-      setOvertime(
-        record.overtimeHours ===
-          "--"
-          ? "0"
-          : record.overtimeHours,
-      );
-
-      setNotes(
-        record.notes ?? "",
-      );
-    } else {
-      setEmployeeId("");
-      setEmployeeName("");
-      setDepartment("Engineering");
-      setShift("General");
-      setDate("");
-      setCheckIn("");
-      setCheckOut("");
-      setStatus("Present");
-      setOvertime("0");
-      setNotes("");
-    }
-  }, [record, open]);
+    useState(record?.notes ?? "");
 
   const calculateWorkingHours =
     () => {
@@ -181,13 +137,15 @@ export function AttendanceDialog({
       if (
         start === null ||
         end === null ||
-        end <= start
+        end === start
       ) {
         return "--";
       }
 
       const totalMinutes =
-        end - start;
+        end > start
+          ? end - start
+          : end + 24 * 60 - start;
 
       const hours =
         Math.floor(

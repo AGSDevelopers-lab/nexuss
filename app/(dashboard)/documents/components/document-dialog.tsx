@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -57,7 +56,20 @@ interface DocumentDialogProps {
   ) => void;
 }
 
-export function DocumentDialog({
+export function DocumentDialog(props: DocumentDialogProps) {
+  return (
+    <DocumentDialogInner
+      key={
+        props.open
+          ? `${props.document?.id ?? "new"}-${props.defaultFolderId}`
+          : "closed"
+      }
+      {...props}
+    />
+  );
+}
+
+function DocumentDialogInner({
   open,
   onOpenChange,
   document,
@@ -69,69 +81,27 @@ export function DocumentDialog({
     Boolean(document);
 
   const [name, setName] =
-    useState("");
+    useState(document?.name ?? "");
 
   const [fileName, setFileName] =
-    useState("");
+    useState(document?.fileName ?? "");
 
   const [fileType, setFileType] =
-    useState<DocumentFileType>("PDF");
+    useState<DocumentFileType>(document?.fileType ?? "PDF");
 
   const [category, setCategory] =
     useState<DocumentCategory>(
-      "Company Policies",
+      document?.category ?? "Company Policies",
     );
 
   const [folderId, setFolderId] =
-    useState(defaultFolderId);
+    useState(document?.folderId ?? defaultFolderId);
 
   const [description, setDescription] =
-    useState("");
+    useState(document?.description ?? "");
 
   const [owner, setOwner] =
-    useState("");
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    if (document) {
-      setName(document.name);
-      setFileName(
-        document.fileName,
-      );
-      setFileType(
-        document.fileType,
-      );
-      setCategory(
-        document.category,
-      );
-      setFolderId(
-        document.folderId,
-      );
-      setDescription(
-        document.description,
-      );
-      setOwner(document.owner);
-    } else {
-      setName("");
-      setFileName("");
-      setFileType("PDF");
-      setCategory(
-        "Company Policies",
-      );
-      setFolderId(
-        defaultFolderId,
-      );
-      setDescription("");
-      setOwner("");
-    }
-  }, [
-    document,
-    open,
-    defaultFolderId,
-  ]);
+    useState(document?.owner ?? "");
 
   const handleSave = () => {
     if (

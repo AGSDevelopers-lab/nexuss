@@ -33,6 +33,12 @@ interface AttendanceToolbarProps {
   onStatusChange: (value: string) => void;
 }
 
+const PERIOD_LABELS: Record<string, string> = {
+  today: "Today",
+  week: "This Week",
+  month: "This Month",
+};
+
 export function AttendanceToolbar({
   search,
   onSearchChange,
@@ -63,6 +69,7 @@ export function AttendanceToolbar({
       <div className="flex flex-col gap-2 rounded-xl border bg-card p-3 sm:flex-row sm:flex-wrap">
         <Select
           value={period}
+          items={PERIOD_LABELS}
           onValueChange={(value) =>
             onPeriodChange(value ?? "today")
           }

@@ -48,7 +48,7 @@ export function AttendanceOverview({
               </CardTitle>
 
               <p className="mt-1 text-sm text-muted-foreground">
-                Today's workforce attendance distribution.
+                Today&apos;s workforce attendance distribution.
               </p>
             </div>
 
@@ -120,7 +120,7 @@ export function AttendanceOverview({
 
       <Card>
         <CardHeader>
-          <CardTitle>Today's Activity</CardTitle>
+          <CardTitle>Today&apos;s Activity</CardTitle>
         </CardHeader>
 
         <CardContent className="space-y-3">

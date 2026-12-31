@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -50,21 +49,16 @@ interface EmployeeDialogProps {
   onSave: (employee: Employee) => void;
 }
 
-function createEmptyProfile() {
-  return {
-    emergencyName: "",
-    emergencyRelationship: "",
-    emergencyPhone: "",
-    emergencyEmail: "",
-    skills: "",
-    education: "",
-    workExperience: "",
-    documents: "",
-    assignedAssets: "",
-  };
+export function EmployeeDialog(props: EmployeeDialogProps) {
+  return (
+    <EmployeeDialogInner
+      key={props.open ? (props.employee?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
 }
 
-export function EmployeeDialog({
+function EmployeeDialogInner({
   open,
   onOpenChange,
   employee,
@@ -73,185 +67,108 @@ export function EmployeeDialog({
   const isEditing = Boolean(employee);
 
   const [firstName, setFirstName] =
-    useState("");
+    useState(employee?.firstName ?? "");
 
   const [lastName, setLastName] =
-    useState("");
+    useState(employee?.lastName ?? "");
 
   const [email, setEmail] =
-    useState("");
+    useState(employee?.email ?? "");
 
   const [employeeId, setEmployeeId] =
-    useState("");
+    useState(employee?.employeeId ?? "");
 
   const [department, setDepartment] =
-    useState("Engineering");
+    useState(employee?.department ?? "Engineering");
 
   const [designation, setDesignation] =
-    useState("");
+    useState(employee?.designation ?? "");
 
   const [manager, setManager] =
-    useState("");
+    useState(employee?.manager ?? "");
 
   const [workLocation, setWorkLocation] =
-    useState("");
+    useState(employee?.workLocation ?? "");
 
   const [employmentType, setEmploymentType] =
-    useState<EmploymentType>("Full Time");
+    useState<EmploymentType>(employee?.employmentType ?? "Full Time");
 
   const [joinDate, setJoinDate] =
-    useState("");
+    useState(employee?.joinDate ?? "");
 
   const [status, setStatus] =
-    useState<EmployeeStatus>("Active");
+    useState<EmployeeStatus>(employee?.status ?? "Active");
 
   const [
     emergencyName,
     setEmergencyName,
-  ] = useState("");
+  ] = useState(employee?.emergencyContact.name ?? "");
 
   const [
     emergencyRelationship,
     setEmergencyRelationship,
-  ] = useState("");
+  ] = useState(employee?.emergencyContact.relationship ?? "");
 
   const [
     emergencyPhone,
     setEmergencyPhone,
-  ] = useState("");
+  ] = useState(employee?.emergencyContact.phone ?? "");
 
   const [
     emergencyEmail,
     setEmergencyEmail,
-  ] = useState("");
+  ] = useState(employee?.emergencyContact.email ?? "");
 
   const [skills, setSkills] =
-    useState("");
+    useState(employee ? employee.skills.join(", ") : "");
 
   const [education, setEducation] =
-    useState("");
+    useState(
+      employee
+        ? employee.education
+            .map(
+              (item) =>
+                `${item.degree} | ${item.institution} | ${item.year}`,
+            )
+            .join("\n")
+        : "",
+    );
 
   const [workExperience, setWorkExperience] =
-    useState("");
+    useState(
+      employee
+        ? employee.workExperience
+            .map(
+              (item) =>
+                `${item.company} | ${item.designation} | ${item.startDate} | ${item.endDate}`,
+            )
+            .join("\n")
+        : "",
+    );
 
   const [documents, setDocuments] =
-    useState("");
+    useState(
+      employee
+        ? employee.documents
+            .map(
+              (item) =>
+                `${item.name} | ${item.type} | ${item.uploadedAt}`,
+            )
+            .join("\n")
+        : "",
+    );
 
   const [assignedAssets, setAssignedAssets] =
-    useState("");
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    if (employee) {
-      setFirstName(employee.firstName);
-      setLastName(employee.lastName);
-      setEmail(employee.email);
-      setEmployeeId(employee.employeeId);
-      setDepartment(employee.department);
-      setDesignation(employee.designation);
-      setManager(employee.manager);
-      setWorkLocation(employee.workLocation);
-      setEmploymentType(employee.employmentType);
-      setJoinDate(employee.joinDate);
-      setStatus(employee.status);
-
-      setEmergencyName(
-        employee.emergencyContact.name,
-      );
-
-      setEmergencyRelationship(
-        employee.emergencyContact.relationship,
-      );
-
-      setEmergencyPhone(
-        employee.emergencyContact.phone,
-      );
-
-      setEmergencyEmail(
-        employee.emergencyContact.email ?? "",
-      );
-
-      setSkills(
-        employee.skills.join(", "),
-      );
-
-      setEducation(
-        employee.education
-          .map(
-            (item) =>
-              `${item.degree} | ${item.institution} | ${item.year}`,
-          )
-          .join("\n"),
-      );
-
-      setWorkExperience(
-        employee.workExperience
-          .map(
-            (item) =>
-              `${item.company} | ${item.designation} | ${item.startDate} - ${item.endDate}`,
-          )
-          .join("\n"),
-      );
-
-      setDocuments(
-        employee.documents
-          .map(
-            (item) =>
-              `${item.name} | ${item.type} | ${item.uploadedAt}`,
-          )
-          .join("\n"),
-      );
-
-      setAssignedAssets(
-        employee.assignedAssets
-          .map(
-            (item) =>
-              `${item.name} | ${item.assetId} | ${item.assignedAt}`,
-          )
-          .join("\n"),
-      );
-    } else {
-      setFirstName("");
-      setLastName("");
-      setEmail("");
-      setEmployeeId("");
-      setDepartment("Engineering");
-      setDesignation("");
-      setManager("");
-      setWorkLocation("");
-      setEmploymentType("Full Time");
-      setJoinDate("");
-      setStatus("Active");
-
-      const empty =
-        createEmptyProfile();
-
-      setEmergencyName(
-        empty.emergencyName,
-      );
-
-      setEmergencyRelationship(
-        empty.emergencyRelationship,
-      );
-
-      setEmergencyPhone(
-        empty.emergencyPhone,
-      );
-
-      setEmergencyEmail(
-        empty.emergencyEmail,
-      );
-
-      setSkills("");
-      setEducation("");
-      setWorkExperience("");
-      setDocuments("");
-      setAssignedAssets("");
-    }
-  }, [employee, open]);
+    useState(
+      employee
+        ? employee.assignedAssets
+            .map(
+              (item) =>
+                `${item.name} | ${item.assetId} | ${item.assignedAt}`,
+            )
+            .join("\n")
+        : "",
+    );
 
   const parseEducation = (): Education[] => {
     return education

@@ -5,7 +5,6 @@ import {
   FileText,
   Folder,
   HardDrive,
-  Shield,
   UserRound,
 } from "lucide-react";
 

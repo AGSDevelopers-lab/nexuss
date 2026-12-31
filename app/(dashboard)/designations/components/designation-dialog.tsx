@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -43,7 +42,16 @@ interface DesignationDialogProps {
   onSave: (designation: Designation) => void;
 }
 
-export function DesignationDialog({
+export function DesignationDialog(props: DesignationDialogProps) {
+  return (
+    <DesignationDialogInner
+      key={props.open ? (props.designation?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function DesignationDialogInner({
   open,
   onOpenChange,
   designation,
@@ -54,43 +62,18 @@ export function DesignationDialog({
   );
 
   const [title, setTitle] =
-    useState("");
+    useState(designation?.title ?? "");
 
   const [department, setDepartment] =
-    useState("Engineering");
+    useState(designation?.department ?? "Engineering");
 
   const [level, setLevel] =
-    useState("L1");
+    useState(designation?.level ?? "L1");
 
   const [status, setStatus] =
     useState<DesignationStatus>(
-      "Active",
+      designation?.status ?? "Active",
     );
-
-  useEffect(() => {
-    if (designation) {
-      setTitle(
-        designation.title,
-      );
-
-      setDepartment(
-        designation.department,
-      );
-
-      setLevel(
-        designation.level,
-      );
-
-      setStatus(
-        designation.status,
-      );
-    } else {
-      setTitle("");
-      setDepartment("Engineering");
-      setLevel("L1");
-      setStatus("Active");
-    }
-  }, [designation, open]);
 
   const handleSave = () => {
     if (!title.trim()) {

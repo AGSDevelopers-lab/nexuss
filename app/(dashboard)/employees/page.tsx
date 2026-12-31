@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
   useState,
 } from "react";
+
+import { usePersistedState } from "@/hooks/use-persisted-state";
 
 import {
   EmployeeDetailsSheet,
@@ -24,10 +25,15 @@ import type { Employee } from "./types/employee";
 const STORAGE_KEY =
   "amrut-admin-employees";
 
+const isEmployeeArray = (value: unknown): value is Employee[] =>
+  Array.isArray(value);
+
 export default function EmployeesPage() {
   const [employeeList, setEmployeeList] =
-    useState<Employee[]>(
+    usePersistedState<Employee[]>(
+      STORAGE_KEY,
       initialEmployees,
+      isEmployeeArray,
     );
 
   const [search, setSearch] =
@@ -55,39 +61,6 @@ export default function EmployeesPage() {
 
   const [employeeDialogOpen, setEmployeeDialogOpen] =
     useState(false);
-
-  useEffect(() => {
-    try {
-      const stored =
-        window.localStorage.getItem(
-          STORAGE_KEY,
-        );
-
-      if (!stored) {
-        return;
-      }
-
-      const parsed =
-        JSON.parse(
-          stored,
-        ) as Employee[];
-
-      if (Array.isArray(parsed)) {
-        setEmployeeList(parsed);
-      }
-    } catch {
-      window.localStorage.removeItem(
-        STORAGE_KEY,
-      );
-    }
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(employeeList),
-    );
-  }, [employeeList]);
 
   const filteredEmployees =
     useMemo(() => {

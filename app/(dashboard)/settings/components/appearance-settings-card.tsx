@@ -1,3 +1,8 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { useTheme } from "next-themes";
+
 import {
   Card,
   CardContent,
@@ -14,7 +19,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const THEME_LABELS: Record<string, string> = {
+  light: "Light",
+  dark: "Dark",
+  system: "System",
+};
+
+const emptySubscribe = () => () => {};
+
 export function AppearanceSettingsCard() {
+  const { theme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const activeTheme = mounted ? (theme ?? "system") : "system";
+
   return (
     <Card>
 
@@ -32,7 +53,15 @@ export function AppearanceSettingsCard() {
 
       <CardContent className="space-y-6">
 
-        <Select defaultValue="system">
+        <Select
+          value={activeTheme}
+          items={THEME_LABELS}
+          onValueChange={(value) => {
+            if (value) {
+              setTheme(value);
+            }
+          }}
+        >
 
           <SelectTrigger>
 

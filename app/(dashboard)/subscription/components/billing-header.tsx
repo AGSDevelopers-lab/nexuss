@@ -14,7 +14,7 @@ export function BillingHeader() {
       </div>
 
       <p className="max-w-3xl text-muted-foreground">
-        Manage your organization's subscription, seats,
+        Manage your organization&apos;s subscription, seats,
         billing history, invoices, payments and renewal settings.
       </p>
     </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -20,6 +19,13 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import { PermissionsMatrix } from "./permissions-matrix";
 
@@ -172,7 +178,16 @@ function createHrPreset() {
   });
 }
 
-export function RoleDialog({
+export function RoleDialog(props: RoleDialogProps) {
+  return (
+    <RoleDialogInner
+      key={props.open ? (props.role?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function RoleDialogInner({
   open,
   onOpenChange,
   role,
@@ -181,43 +196,18 @@ export function RoleDialog({
   const isEditing = Boolean(role);
 
   const [name, setName] =
-    useState("");
+    useState(role?.name ?? "");
 
   const [description, setDescription] =
-    useState("");
+    useState(role?.description ?? "");
 
   const [status, setStatus] =
-    useState<RoleStatus>("Active");
+    useState<RoleStatus>(role?.status ?? "Active");
 
   const [permissions, setPermissions] =
-    useState<RolePermissions>(
-      createEmptyPermissions,
+    useState<RolePermissions>(() =>
+      role ? clonePermissions(role.permissions) : createEmptyPermissions(),
     );
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    if (role) {
-      setName(role.name);
-      setDescription(role.description);
-      setStatus(role.status);
-
-      setPermissions(
-        clonePermissions(role.permissions),
-      );
-
-      return;
-    }
-
-    setName("");
-    setDescription("");
-    setStatus("Active");
-    setPermissions(
-      createEmptyPermissions(),
-    );
-  }, [role, open]);
 
   const handlePermissionChange = (
     module: string,
@@ -374,24 +364,28 @@ export function RoleDialog({
               <div className="space-y-2">
                 <Label>Status</Label>
 
-                <select
+                <Select
                   value={status}
-                  onChange={(event) =>
-                    setStatus(
-                      event.target
-                        .value as RoleStatus,
-                    )
-                  }
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  onValueChange={(value) => {
+                    if (value) {
+                      setStatus(value as RoleStatus);
+                    }
+                  }}
                 >
-                  <option value="Active">
-                    Active
-                  </option>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
 
-                  <option value="Inactive">
-                    Inactive
-                  </option>
-                </select>
+                  <SelectContent>
+                    <SelectItem value="Active">
+                      Active
+                    </SelectItem>
+
+                    <SelectItem value="Inactive">
+                      Inactive
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </section>

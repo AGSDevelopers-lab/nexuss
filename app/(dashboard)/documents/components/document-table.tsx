@@ -76,7 +76,7 @@ function getFileIcon(
   fileType: DocumentRecord["fileType"],
 ) {
   return (
-    <FileText className="h-5 w-5" />
+    <FileText className="h-5 w-5" aria-label={fileType} />
   );
 }
 

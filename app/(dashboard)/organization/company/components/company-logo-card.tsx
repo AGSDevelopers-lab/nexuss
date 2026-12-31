@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   Building2,
   Camera,
@@ -66,7 +67,7 @@ export function CompanyLogoCard({
         </CardTitle>
 
         <CardDescription>
-          Upload your organization's logo and branding asset.
+          Upload your organization&apos;s logo and branding asset.
         </CardDescription>
       </CardHeader>
 
@@ -74,9 +75,12 @@ export function CompanyLogoCard({
         <div className="flex items-center gap-5">
           <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary/10">
             {logo ? (
-              <img
+              <Image
                 src={logo}
                 alt="Company logo"
+                width={80}
+                height={80}
+                unoptimized
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -90,7 +94,7 @@ export function CompanyLogoCard({
             </h3>
 
             <p className="text-sm text-muted-foreground">
-              Upload a square logo in PNG, JPG or SVG format.
+              Upload a square logo in PNG, JPG or WebP format.
             </p>
 
             <p className="text-xs text-muted-foreground">
@@ -103,7 +107,7 @@ export function CompanyLogoCard({
           <label className="inline-flex cursor-pointer items-center">
             <input
               type="file"
-              accept="image/png,image/jpeg,image/svg+xml"
+              accept="image/png,image/jpeg,image/webp"
               className="hidden"
               onChange={
                 handleLogoUpload

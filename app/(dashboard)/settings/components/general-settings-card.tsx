@@ -24,7 +24,7 @@ export function GeneralSettingsCard() {
         </CardTitle>
 
         <CardDescription>
-          Configure your organization's general information.
+          Configure your organization&apos;s general information.
         </CardDescription>
       </CardHeader>
 

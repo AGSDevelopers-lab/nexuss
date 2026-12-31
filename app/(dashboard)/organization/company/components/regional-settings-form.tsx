@@ -34,7 +34,7 @@ export function RegionalSettingsForm({
         </CardTitle>
 
         <CardDescription>
-          Configure your organization's regional preferences.
+          Configure your organization&apos;s regional preferences.
         </CardDescription>
       </CardHeader>
 

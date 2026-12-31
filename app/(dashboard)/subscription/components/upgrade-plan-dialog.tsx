@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -47,7 +46,20 @@ interface UpgradePlanDialogProps {
   ) => void;
 }
 
-export function UpgradePlanDialog({
+export function UpgradePlanDialog(props: UpgradePlanDialogProps) {
+  return (
+    <UpgradePlanDialogInner
+      key={
+        props.open
+          ? `${props.selectedPlan?.id ?? "empty"}-${props.subscription.billingInterval}`
+          : "closed"
+      }
+      {...props}
+    />
+  );
+}
+
+function UpgradePlanDialogInner({
   open,
   onOpenChange,
   plans,
@@ -59,17 +71,6 @@ export function UpgradePlanDialog({
     useState<BillingInterval>(
       subscription.billingInterval,
     );
-
-  useEffect(() => {
-    if (open) {
-      setBillingInterval(
-        subscription.billingInterval,
-      );
-    }
-  }, [
-    open,
-    subscription.billingInterval,
-  ]);
 
   if (!selectedPlan) {
     return null;

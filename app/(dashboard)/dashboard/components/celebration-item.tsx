@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Cake, PartyPopper, UserCircle2 } from "lucide-react";
 import type { Celebration } from "../types/dashboard";
 
@@ -13,11 +14,12 @@ export function CelebrationItem({
   return (
     <div className="flex items-center gap-4 rounded-xl border p-4 transition-colors hover:bg-accent/40">
       {celebration.avatar ? (
-        <img
+        <Image
           src={celebration.avatar}
           alt={`${celebration.firstName} ${celebration.lastName}`}
           width={48}
           height={48}
+          unoptimized
           className="h-12 w-12 rounded-full object-cover"
         />
       ) : (

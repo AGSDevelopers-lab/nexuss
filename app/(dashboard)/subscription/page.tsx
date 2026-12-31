@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  useEffect,
-  useMemo,
   useState,
 } from "react";
+
+import { usePersistedState } from "@/hooks/use-persisted-state";
 
 import {
   BillingHeader,
@@ -22,8 +22,6 @@ import {
 } from "./components";
 
 import {
-  invoices as initialInvoices,
-  payments as initialPayments,
   subscriptionPlans,
   subscriptionState,
 } from "./constants/subscription";
@@ -39,12 +37,28 @@ import type {
 const STORAGE_KEY =
   "amrut-subscription-billing";
 
+const isSubscriptionState = (
+  value: unknown,
+): value is SubscriptionState => {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const parsed = value as Partial<SubscriptionState>;
+  return Boolean(
+    parsed.subscription &&
+      Array.isArray(parsed.invoices) &&
+      Array.isArray(parsed.payments),
+  );
+};
+
 export default function SubscriptionPage() {
   const [
     state,
     setState,
-  ] = useState<SubscriptionState>(
+  ] = usePersistedState<SubscriptionState>(
+    STORAGE_KEY,
     subscriptionState,
+    isSubscriptionState,
   );
 
   const [
@@ -87,47 +101,6 @@ export default function SubscriptionPage() {
     paymentDetailsOpen,
     setPaymentDetailsOpen,
   ] = useState(false);
-
-  useEffect(() => {
-    try {
-      const stored =
-        window.localStorage.getItem(
-          STORAGE_KEY,
-        );
-
-      if (!stored) {
-        return;
-      }
-
-      const parsed =
-        JSON.parse(
-          stored,
-        ) as SubscriptionState;
-
-      if (
-        parsed?.subscription &&
-        Array.isArray(
-          parsed.invoices,
-        ) &&
-        Array.isArray(
-          parsed.payments,
-        )
-      ) {
-        setState(parsed);
-      }
-    } catch {
-      window.localStorage.removeItem(
-        STORAGE_KEY,
-      );
-    }
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(state),
-    );
-  }, [state]);
 
   const currentPlan =
     subscriptionPlans.find(
@@ -294,16 +267,6 @@ export default function SubscriptionPage() {
     setSelectedPayment(payment);
     setPaymentDetailsOpen(true);
   };
-
-  const paidInvoices =
-    useMemo(
-      () =>
-        state.invoices.filter(
-          (invoice) =>
-            invoice.status === "Paid",
-        ),
-      [state.invoices],
-    );
 
   return (
     <main className="space-y-7">

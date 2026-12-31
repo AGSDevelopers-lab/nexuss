@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -57,7 +56,21 @@ interface ProjectDialogProps {
   ) => void;
 }
 
-export function ProjectDialog({
+export function ProjectDialog(props: ProjectDialogProps) {
+  return (
+    <ProjectDialogInner
+      key={
+        props.open
+          ? (props.project?.id ??
+            (props.template ? `template-${props.template.id}` : "new"))
+          : "closed"
+      }
+      {...props}
+    />
+  );
+}
+
+function ProjectDialogInner({
   open,
   onOpenChange,
   project,
@@ -70,138 +83,78 @@ export function ProjectDialog({
   const [
     name,
     setName,
-  ] = useState("");
+  ] = useState(project?.name ?? "");
 
   const [
     description,
     setDescription,
-  ] = useState("");
+  ] = useState(
+    project?.description ?? template?.description ?? "",
+  );
 
   const [
     client,
     setClient,
-  ] = useState("");
+  ] = useState(
+    project?.client ?? template?.defaultClient ?? "",
+  );
 
   const [
     manager,
     setManager,
-  ] = useState("");
+  ] = useState(project?.manager ?? "");
 
   const [
     priority,
     setPriority,
   ] = useState<ProjectPriority>(
-    "Medium",
+    project?.priority ?? template?.defaultPriority ?? "Medium",
   );
 
   const [
     risk,
     setRisk,
   ] = useState<ProjectRisk>(
-    "Low",
+    project?.risk ?? template?.defaultRisk ?? "Low",
   );
 
   const [
     startDate,
     setStartDate,
-  ] = useState("");
+  ] = useState(project?.startDate ?? "");
 
   const [
     deadline,
     setDeadline,
-  ] = useState("");
+  ] = useState(
+    project
+      ? project.deadline === "Not specified"
+        ? ""
+        : project.deadline
+      : "",
+  );
 
   const [
     budget,
     setBudget,
-  ] = useState("");
+  ] = useState(
+    project
+      ? String(project.budget)
+      : template
+        ? String(template.defaultBudget)
+        : "",
+  );
 
   const [
     teamSize,
     setTeamSize,
-  ] = useState("");
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    if (project) {
-      setName(project.name);
-      setDescription(
-        project.description,
-      );
-      setClient(project.client);
-      setManager(project.manager);
-      setPriority(project.priority);
-      setRisk(project.risk);
-
-      setBudget(
-        String(project.budget),
-      );
-
-      setTeamSize(
-        String(project.teamSize),
-      );
-
-      setStartDate(
-        project.startDate ?? "",
-      );
-
-      setDeadline(
-        project.deadline ===
-        "Not specified"
-          ? ""
-          : project.deadline,
-      );
-
-      return;
-    }
-
-    if (template) {
-      setName("");
-      setDescription(
-        template.description,
-      );
-      setClient(
-        template.defaultClient,
-      );
-      setManager("");
-      setPriority(
-        template.defaultPriority,
-      );
-      setRisk(template.defaultRisk);
-      setStartDate("");
-      setDeadline("");
-      setBudget(
-        String(
-          template.defaultBudget,
-        ),
-      );
-      setTeamSize(
-        String(
-          template.defaultTeamSize,
-        ),
-      );
-
-      return;
-    }
-
-    setName("");
-    setDescription("");
-    setClient("");
-    setManager("");
-    setPriority("Medium");
-    setRisk("Low");
-    setStartDate("");
-    setDeadline("");
-    setBudget("");
-    setTeamSize("");
-  }, [
-    project,
-    template,
-    open,
-  ]);
+  ] = useState(
+    project
+      ? String(project.teamSize)
+      : template
+        ? String(template.defaultTeamSize)
+        : "",
+  );
 
   const handleSave = () => {
     if (

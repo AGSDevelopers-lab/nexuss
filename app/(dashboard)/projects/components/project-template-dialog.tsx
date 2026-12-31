@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -48,7 +47,16 @@ interface ProjectTemplateDialogProps {
   ) => void;
 }
 
-export function ProjectTemplateDialog({
+export function ProjectTemplateDialog(props: ProjectTemplateDialogProps) {
+  return (
+    <ProjectTemplateDialogInner
+      key={props.open ? (props.template?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function ProjectTemplateDialogInner({
   open,
   onOpenChange,
   template,
@@ -58,73 +66,34 @@ export function ProjectTemplateDialog({
     Boolean(template);
 
   const [name, setName] =
-    useState("");
+    useState(template?.name ?? "");
 
   const [description, setDescription] =
-    useState("");
+    useState(template?.description ?? "");
 
   const [client, setClient] =
-    useState("Internal");
+    useState(template?.defaultClient ?? "Internal");
 
   const [priority, setPriority] =
-    useState<ProjectPriority>("Medium");
+    useState<ProjectPriority>(template?.defaultPriority ?? "Medium");
 
   const [risk, setRisk] =
-    useState<ProjectRisk>("Low");
+    useState<ProjectRisk>(template?.defaultRisk ?? "Low");
 
   const [budget, setBudget] =
-    useState("250000");
+    useState(template ? String(template.defaultBudget) : "250000");
 
   const [teamSize, setTeamSize] =
-    useState("4");
+    useState(template ? String(template.defaultTeamSize) : "4");
 
   const [milestones, setMilestones] =
-    useState("");
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    if (template) {
-      setName(template.name);
-      setDescription(
-        template.description,
-      );
-      setClient(
-        template.defaultClient,
-      );
-      setPriority(
-        template.defaultPriority,
-      );
-      setRisk(template.defaultRisk);
-      setBudget(
-        String(template.defaultBudget),
-      );
-      setTeamSize(
-        String(template.defaultTeamSize),
-      );
-      setMilestones(
-        template.milestones
-          .map(
-            (milestone) =>
-              milestone.title,
-          )
-          .join("\n"),
-      );
-    } else {
-      setName("");
-      setDescription("");
-      setClient("Internal");
-      setPriority("Medium");
-      setRisk("Low");
-      setBudget("250000");
-      setTeamSize("4");
-      setMilestones(
-        "Requirements & Planning\nImplementation\nTesting\nRelease",
-      );
-    }
-  }, [open, template]);
+    useState(
+      template
+        ? template.milestones
+            .map((milestone) => milestone.title)
+            .join("\n")
+        : "Requirements & Planning\nImplementation\nTesting\nRelease",
+    );
 
   const handleSave = () => {
     if (!name.trim()) {

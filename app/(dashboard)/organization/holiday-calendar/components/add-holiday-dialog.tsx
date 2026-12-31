@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -56,47 +55,50 @@ function toInputDate(
     return "";
   }
 
-  const parsed = new Date(date);
-
-  if (!Number.isNaN(parsed.getTime())) {
-    return parsed
-      .toISOString()
-      .slice(0, 10);
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
+  if (isoMatch) {
+    return date.trim();
   }
 
   const match = date.match(
-    /^(\d{2}) ([A-Za-z]{3}) (\d{4})$/,
+    /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/,
   );
 
-  if (!match) {
-    return "";
+  if (match) {
+    const [, day, month, year] =
+      match;
+
+    const monthIndex = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ].findIndex((m) => m.toLowerCase() === month.toLowerCase());
+
+    if (monthIndex !== -1) {
+      return `${year}-${String(
+        monthIndex + 1,
+      ).padStart(2, "0")}-${day.padStart(2, "0")}`;
+    }
   }
 
-  const [, day, month, year] =
-    match;
+  const parsed = new Date(date);
 
-  const monthIndex = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ].indexOf(month);
-
-  if (monthIndex === -1) {
-    return "";
+  if (!Number.isNaN(parsed.getTime())) {
+    return `${parsed.getFullYear()}-${String(
+      parsed.getMonth() + 1,
+    ).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
   }
 
-  return `${year}-${String(
-    monthIndex + 1,
-  ).padStart(2, "0")}-${day}`;
+  return "";
 }
 
 function formatHolidayDate(
@@ -143,7 +145,16 @@ function getDayName(
   );
 }
 
-export function AddHolidayDialog({
+export function AddHolidayDialog(props: AddHolidayDialogProps) {
+  return (
+    <AddHolidayDialogInner
+      key={props.open ? (props.holiday?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function AddHolidayDialogInner({
   open,
   onOpenChange,
   holiday,
@@ -153,36 +164,18 @@ export function AddHolidayDialog({
     Boolean(holiday);
 
   const [name, setName] =
-    useState("");
+    useState(holiday?.name ?? "");
 
   const [date, setDate] =
-    useState("");
+    useState(holiday ? toInputDate(holiday.date) : "");
 
   const [type, setType] =
     useState<HolidayType>(
-      "Public",
+      holiday?.type ?? "Public",
     );
 
   const [region, setRegion] =
-    useState("All Locations");
-
-  useEffect(() => {
-    if (holiday) {
-      setName(holiday.name);
-      setDate(
-        toInputDate(
-          holiday.date,
-        ),
-      );
-      setType(holiday.type);
-      setRegion(holiday.region);
-    } else {
-      setName("");
-      setDate("");
-      setType("Public");
-      setRegion("All Locations");
-    }
-  }, [holiday, open]);
+    useState(holiday?.region ?? "All Locations");
 
   const handleSave = () => {
     if (

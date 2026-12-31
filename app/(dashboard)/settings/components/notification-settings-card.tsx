@@ -1,5 +1,3 @@
-import { Bell } from "lucide-react";
-
 import { Switch } from "@/components/ui/switch";
 
 import {

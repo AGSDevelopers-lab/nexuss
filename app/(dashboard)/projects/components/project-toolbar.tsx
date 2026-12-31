@@ -62,6 +62,12 @@ interface ProjectToolbarProps {
   onOpenTemplates: () => void;
 }
 
+const SCOPE_LABELS: Record<ProjectScope, string> = {
+  active: "Active Projects",
+  archived: "Archived Projects",
+  all: "All Projects",
+};
+
 export function ProjectToolbar({
   search,
   onSearchChange,
@@ -97,6 +103,7 @@ export function ProjectToolbar({
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex lg:items-center">
           <Select
             value={scope}
+            items={SCOPE_LABELS}
             onValueChange={(value) =>
               onScopeChange(
                 value as ProjectScope,

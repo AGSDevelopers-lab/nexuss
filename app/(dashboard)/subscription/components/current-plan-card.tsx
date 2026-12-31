@@ -47,7 +47,7 @@ export function CurrentPlanCard({
             </CardTitle>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Your organization's active subscription.
+              Your organization&apos;s active subscription.
             </p>
           </div>
 

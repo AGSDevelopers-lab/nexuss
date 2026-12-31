@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
   useState,
 } from "react";
+
+import { usePersistedState } from "@/hooks/use-persisted-state";
 
 import {
   RoleDetailsSheet,
@@ -24,9 +25,16 @@ import type { Role } from "./types/role";
 const STORAGE_KEY =
   "amrut-admin-roles";
 
+const isRoleArray = (value: unknown): value is Role[] =>
+  Array.isArray(value);
+
 export default function RolesPage() {
   const [roleList, setRoleList] =
-    useState<Role[]>(initialRoles);
+    usePersistedState<Role[]>(
+      STORAGE_KEY,
+      initialRoles,
+      isRoleArray,
+    );
 
   const [search, setSearch] =
     useState("");
@@ -48,37 +56,6 @@ export default function RolesPage() {
 
   const [roleDialogOpen, setRoleDialogOpen] =
     useState(false);
-
-  useEffect(() => {
-    try {
-      const stored =
-        window.localStorage.getItem(
-          STORAGE_KEY,
-        );
-
-      if (!stored) {
-        return;
-      }
-
-      const parsed =
-        JSON.parse(stored) as Role[];
-
-      if (Array.isArray(parsed)) {
-        setRoleList(parsed);
-      }
-    } catch {
-      window.localStorage.removeItem(
-        STORAGE_KEY,
-      );
-    }
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(roleList),
-    );
-  }, [roleList]);
 
   const filteredRoles =
     useMemo(() => {

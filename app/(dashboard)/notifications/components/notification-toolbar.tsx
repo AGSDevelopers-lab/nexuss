@@ -37,6 +37,29 @@ interface NotificationToolbarProps {
   ) => void;
 }
 
+const CATEGORY_LABELS: Record<string, string> = {
+  all: "All Categories",
+  Attendance: "Attendance",
+  Leave: "Leave",
+  Project: "Project",
+  Task: "Task",
+  Employee: "Employee",
+  System: "System",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  all: "All Status",
+  unread: "Unread",
+  read: "Read",
+};
+
+const PRIORITY_LABELS: Record<string, string> = {
+  all: "All Priority",
+  High: "High",
+  Medium: "Medium",
+  Low: "Low",
+};
+
 export function NotificationToolbar({
   search,
   onSearchChange,
@@ -66,6 +89,7 @@ export function NotificationToolbar({
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Select
             value={categoryFilter}
+            items={CATEGORY_LABELS}
             onValueChange={(value) =>
               onCategoryChange(
                 value as "all" | NotificationCategory
@@ -103,6 +127,7 @@ export function NotificationToolbar({
 
           <Select
             value={statusFilter}
+            items={STATUS_LABELS}
             onValueChange={(value) =>
               onStatusChange(
                 value as "all" | "read" | "unread"
@@ -128,6 +153,7 @@ export function NotificationToolbar({
 
           <Select
             value={priorityFilter}
+            items={PRIORITY_LABELS}
             onValueChange={(value) =>
               onPriorityChange(
                 value as "all" | NotificationPriority

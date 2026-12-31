@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -67,165 +66,119 @@ interface TaskDialogProps {
   ) => void;
 }
 
-export function TaskDialog({
-  open: controlledOpen,
-  onOpenChange,
-  task,
-  existingTasks = [],
-  onSaveTask,
-  onCreateTask,
-}: TaskDialogProps) {
+const RECURRENCE_LABELS: Record<TaskRecurrenceType, string> = {
+  None: "Does not repeat",
+  Daily: "Daily",
+  Weekly: "Weekly",
+  Monthly: "Monthly",
+};
+
+export function TaskDialog(props: TaskDialogProps) {
   const [
     internalOpen,
     setInternalOpen,
   ] = useState(false);
 
+  const open =
+    props.open ?? internalOpen;
+
+  const handleOpenChange = (
+    value: boolean,
+  ) => {
+    setInternalOpen(value);
+    props.onOpenChange?.(value);
+  };
+
+  return (
+    <TaskDialogInner
+      key={open ? (props.task?.id ?? "new") : "closed"}
+      {...props}
+      open={open}
+      onOpenChange={handleOpenChange}
+    />
+  );
+}
+
+interface TaskDialogInnerProps extends TaskDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+function TaskDialogInner({
+  open,
+  onOpenChange,
+  task,
+  existingTasks = [],
+  onSaveTask,
+  onCreateTask,
+}: TaskDialogInnerProps) {
   const isEditing =
     Boolean(task);
 
   const [title, setTitle] =
-    useState("");
+    useState(task?.title ?? "");
 
   const [
     description,
     setDescription,
-  ] = useState("");
+  ] = useState(task?.description ?? "");
 
   const [
     assignee,
     setAssignee,
-  ] = useState("");
+  ] = useState(task?.assignee ?? "");
 
   const [
     project,
     setProject,
-  ] = useState("");
+  ] = useState(task?.project ?? "");
 
   const [
     priority,
     setPriority,
-  ] = useState<TaskPriority>("Medium");
+  ] = useState<TaskPriority>(task?.priority ?? "Medium");
 
   const [dueDate, setDueDate] =
-    useState("");
+    useState(task?.dueDate ?? "");
 
   const [
     estimatedHours,
     setEstimatedHours,
-  ] = useState("");
+  ] = useState(task ? String(task.estimatedHours) : "");
 
   const [labels, setLabels] =
-    useState<string[]>([]);
+    useState<string[]>(() => [...(task?.labels ?? [])]);
 
   const [
     dependencies,
     setDependencies,
-  ] = useState<string[]>([]);
+  ] = useState<string[]>(() => [...(task?.dependencies ?? [])]);
 
   const [
     recurrenceType,
     setRecurrenceType,
   ] =
     useState<TaskRecurrenceType>(
-      "None",
+      task?.recurrence?.type ?? "None",
     );
 
   const [
     recurrenceInterval,
     setRecurrenceInterval,
-  ] = useState("1");
+  ] = useState(String(task?.recurrence?.interval ?? 1));
 
   const [
     recurrenceEndDate,
     setRecurrenceEndDate,
-  ] = useState("");
+  ] = useState(task?.recurrence?.endDate ?? "");
 
   const [watchers, setWatchers] =
-    useState<string[]>([]);
-
-  const open =
-    controlledOpen ?? internalOpen;
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    if (task) {
-      setTitle(task.title);
-      setDescription(
-        task.description,
-      );
-      setAssignee(task.assignee);
-      setProject(task.project);
-      setPriority(task.priority);
-      setDueDate(task.dueDate);
-      setEstimatedHours(
-        String(task.estimatedHours),
-      );
-      setLabels([
-        ...task.labels,
-      ]);
-
-      setDependencies([
-        ...(task.dependencies ?? []),
-      ]);
-
-      setRecurrenceType(
-        task.recurrence?.type ??
-          "None",
-      );
-
-      setRecurrenceInterval(
-        String(
-          task.recurrence?.interval ??
-            1,
-        ),
-      );
-
-      setRecurrenceEndDate(
-        task.recurrence?.endDate ??
-          "",
-      );
-
-      setWatchers([
-        ...(task.watchers ?? []),
-      ]);
-
-      return;
-    }
-
-    resetForm();
-  }, [
-    task,
-    open,
-  ]);
-
-  const resetForm = () => {
-    setTitle("");
-    setDescription("");
-    setAssignee("");
-    setProject("");
-    setPriority("Medium");
-    setDueDate("");
-    setEstimatedHours("");
-    setLabels([]);
-    setDependencies([]);
-    setRecurrenceType("None");
-    setRecurrenceInterval("1");
-    setRecurrenceEndDate("");
-    setWatchers([]);
-  };
+    useState<string[]>(() => [...(task?.watchers ?? [])]);
 
   const handleOpenChange = (
     value: boolean,
   ) => {
-    setInternalOpen(value);
-    onOpenChange?.(value);
-
-    if (!value) {
-      resetForm();
-    }
+    onOpenChange(value);
   };
 
   const addLabel = () => {
@@ -660,6 +613,7 @@ export function TaskDialog({
                   value={
                     recurrenceType
                   }
+                  items={RECURRENCE_LABELS}
                   onValueChange={(
                     value,
                   ) =>

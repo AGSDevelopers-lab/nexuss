@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -21,10 +20,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import {
-  Label,
-} from "@/components/ui/label";
 
 import {
   Badge,
@@ -68,7 +63,18 @@ const availableRoles = [
   "Employee",
 ];
 
-export function DocumentPermissionDialog({
+export function DocumentPermissionDialog(
+  props: DocumentPermissionDialogProps,
+) {
+  return (
+    <DocumentPermissionDialogInner
+      key={props.open ? (props.document?.id ?? "empty") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function DocumentPermissionDialogInner({
   document,
   open,
   onOpenChange,
@@ -79,35 +85,16 @@ export function DocumentPermissionDialog({
     setSelectedPermissions,
   ] = useState<
     DocumentPermission[]
-  >([]);
+  >(() => [...(document?.permissions.permissions ?? [])]);
 
   const [selectedRoles, setSelectedRoles] =
-    useState<string[]>([]);
+    useState<string[]>(() => [...(document?.permissions.roles ?? [])]);
 
   const [selectedUsers, setSelectedUsers] =
-    useState<string[]>([]);
+    useState<string[]>(() => [...(document?.permissions.users ?? [])]);
 
   const [userInput, setUserInput] =
     useState("");
-
-  useEffect(() => {
-    if (!document || !open) {
-      return;
-    }
-
-    setSelectedPermissions([
-      ...document.permissions
-        .permissions,
-    ]);
-
-    setSelectedRoles([
-      ...document.permissions.roles,
-    ]);
-
-    setSelectedUsers([
-      ...document.permissions.users,
-    ]);
-  }, [document, open]);
 
   if (!document) {
     return null;

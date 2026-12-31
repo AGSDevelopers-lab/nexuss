@@ -7,8 +7,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import {
-  useEffect,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import {
@@ -165,71 +165,39 @@ function NavigationNode({
   );
 }
 
-export function NavMain() {
-  const pathname = usePathname();
+const emptySubscribe = () => () => {};
 
-  const [mounted, setMounted] =
-    useState(false);
-
-  const [openMenus, setOpenMenus] =
-    useState<Record<string, boolean>>({
-      Organization: true,
-      "Organization-Overview": true,
-    });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) {
-      return;
+function collectActiveMenus(
+  items: NavigationItem[],
+  pathname: string,
+  parentKey = "",
+  acc: Record<string, boolean> = {},
+): Record<string, boolean> {
+  for (const item of items) {
+    if (!item.children || item.children.length === 0) {
+      continue;
     }
 
-    navigation.forEach((item) => {
-      if (!item.children) {
-        return;
-      }
+    const key = parentKey ? `${parentKey}-${item.title}` : item.title;
 
-      const itemKey = item.title;
+    if (hasActiveChild(item, pathname)) {
+      acc[key] = true;
+    }
 
-      if (
-        hasActiveChild(
-          item,
-          pathname,
-        )
-      ) {
-        setOpenMenus((prev) => ({
-          ...prev,
-          [itemKey]: true,
-        }));
-      }
+    collectActiveMenus(item.children, pathname, key, acc);
+  }
 
-      item.children.forEach(
-        (child) => {
-          if (!child.children) {
-            return;
-          }
+  return acc;
+}
 
-          const childKey =
-            `${itemKey}-${child.title}`;
-
-          if (
-            hasActiveChild(
-              child,
-              pathname,
-            )
-          ) {
-            setOpenMenus((prev) => ({
-              ...prev,
-              [itemKey]: true,
-              [childKey]: true,
-            }));
-          }
-        },
-      );
-    });
-  }, [pathname, mounted]);
+export function NavMain() {
+  const pathname = usePathname();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const [menuToggles, setMenuToggles] = useState<Record<string, boolean>>({});
 
   // Critical hydration protection.
   // Server and first client render both return
@@ -247,6 +215,20 @@ export function NavMain() {
     );
   }
 
+  const defaultMenus: Record<string, boolean> = {
+    Organization: true,
+    "Organization-Overview": true,
+    ...collectActiveMenus(navigation, pathname),
+  };
+
+  const openMenus: Record<string, boolean> = { ...defaultMenus };
+  const routePrefix = `${pathname}::`;
+  for (const [compositeKey, value] of Object.entries(menuToggles)) {
+    if (compositeKey.startsWith(routePrefix)) {
+      openMenus[compositeKey.slice(routePrefix.length)] = value;
+    }
+  }
+
   return (
     <nav className="flex flex-col gap-1">
       {navigation.map((item) => (
@@ -257,12 +239,14 @@ export function NavMain() {
           level={0}
           menuKey={item.title}
           openMenus={openMenus}
-          toggleMenu={(key) =>
-            setOpenMenus((prev) => ({
+          toggleMenu={(key) => {
+            const compositeKey = `${pathname}::${key}`;
+            const current = openMenus[key] ?? false;
+            setMenuToggles((prev) => ({
               ...prev,
-              [key]: !prev[key],
-            }))
-          }
+              [compositeKey]: !current,
+            }));
+          }}
         />
       ))}
     </nav>

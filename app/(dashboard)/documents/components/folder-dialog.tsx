@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -50,7 +49,16 @@ interface FolderDialogProps {
   ) => void;
 }
 
-export function FolderDialog({
+export function FolderDialog(props: FolderDialogProps) {
+  return (
+    <FolderDialogInner
+      key={props.open ? "open" : "closed"}
+      {...props}
+    />
+  );
+}
+
+function FolderDialogInner({
   open,
   onOpenChange,
   folders,
@@ -69,21 +77,6 @@ export function FolderDialog({
 
   const [parentId, setParentId] =
     useState("folder-root");
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    setName("");
-    setDescription("");
-    setCategory(
-      "Company Policies",
-    );
-    setParentId(
-      "folder-root",
-    );
-  }, [open]);
 
   const handleSave = () => {
     if (!name.trim()) {

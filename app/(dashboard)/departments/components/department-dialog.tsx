@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -48,7 +47,16 @@ interface DepartmentDialogProps {
   ) => void;
 }
 
-export function DepartmentDialog({
+export function DepartmentDialog(props: DepartmentDialogProps) {
+  return (
+    <DepartmentDialogInner
+      key={props.open ? (props.department?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function DepartmentDialogInner({
   open,
   onOpenChange,
   department,
@@ -58,51 +66,21 @@ export function DepartmentDialog({
     Boolean(department);
 
   const [name, setName] =
-    useState("");
+    useState(department?.name ?? "");
 
   const [code, setCode] =
-    useState("");
+    useState(department?.code ?? "");
 
   const [manager, setManager] =
-    useState("");
+    useState(department?.manager ?? "");
 
   const [location, setLocation] =
-    useState("");
+    useState(department?.location ?? "");
 
   const [status, setStatus] =
     useState<DepartmentStatus>(
-      "Active",
+      department?.status ?? "Active",
     );
-
-  useEffect(() => {
-    if (department) {
-      setName(
-        department.name,
-      );
-
-      setCode(
-        department.code,
-      );
-
-      setManager(
-        department.manager,
-      );
-
-      setLocation(
-        department.location,
-      );
-
-      setStatus(
-        department.status,
-      );
-    } else {
-      setName("");
-      setCode("");
-      setManager("");
-      setLocation("");
-      setStatus("Active");
-    }
-  }, [department, open]);
 
   const handleSave = () => {
     if (

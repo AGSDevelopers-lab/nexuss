@@ -56,7 +56,16 @@ interface ShiftDialogProps {
   onSave: (shift: AttendanceShift) => void;
 }
 
-function ShiftDialog({
+function ShiftDialog(props: ShiftDialogProps) {
+  return (
+    <ShiftDialogInner
+      key={props.open ? (props.shift?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function ShiftDialogInner({
   open,
   onOpenChange,
   shift,
@@ -64,77 +73,20 @@ function ShiftDialog({
 }: ShiftDialogProps) {
   const isEditing = Boolean(shift);
 
-  const [name, setName] = useState("");
-  const [startTime, setStartTime] = useState("09:00");
-  const [endTime, setEndTime] = useState("18:00");
-  const [breakDuration, setBreakDuration] = useState("60");
-  const [gracePeriod, setGracePeriod] = useState("10");
-  const [workingHours, setWorkingHours] = useState("8");
+  const [name, setName] = useState(shift?.name ?? "");
+  const [startTime, setStartTime] = useState(shift?.startTime ?? "09:00");
+  const [endTime, setEndTime] = useState(shift?.endTime ?? "18:00");
+  const [breakDuration, setBreakDuration] = useState(
+    shift ? String(shift.breakDuration) : "60",
+  );
+  const [gracePeriod, setGracePeriod] = useState(
+    shift ? String(shift.gracePeriod) : "10",
+  );
+  const [workingHours, setWorkingHours] = useState(
+    shift ? String(shift.workingHours) : "8",
+  );
   const [status, setStatus] =
-    useState<ShiftStatus>("Active");
-
-  useState(() => {
-    if (shift) {
-      setName(shift.name);
-      setStartTime(shift.startTime);
-      setEndTime(shift.endTime);
-      setBreakDuration(
-        String(shift.breakDuration),
-      );
-      setGracePeriod(
-        String(shift.gracePeriod),
-      );
-      setWorkingHours(
-        String(shift.workingHours),
-      );
-      setStatus(shift.status);
-    } else {
-      setName("");
-      setStartTime("09:00");
-      setEndTime("18:00");
-      setBreakDuration("60");
-      setGracePeriod("10");
-      setWorkingHours("8");
-      setStatus("Active");
-    }
-
-    return undefined;
-  });
-
-  const resetFromShift = () => {
-    if (shift) {
-      setName(shift.name);
-      setStartTime(shift.startTime);
-      setEndTime(shift.endTime);
-      setBreakDuration(
-        String(shift.breakDuration),
-      );
-      setGracePeriod(
-        String(shift.gracePeriod),
-      );
-      setWorkingHours(
-        String(shift.workingHours),
-      );
-      setStatus(shift.status);
-      return;
-    }
-
-    setName("");
-    setStartTime("09:00");
-    setEndTime("18:00");
-    setBreakDuration("60");
-    setGracePeriod("10");
-    setWorkingHours("8");
-    setStatus("Active");
-  };
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (nextOpen) {
-      resetFromShift();
-    }
-
-    onOpenChange(nextOpen);
-  };
+    useState<ShiftStatus>(shift?.status ?? "Active");
 
   const handleSave = () => {
     const trimmedName = name.trim();
@@ -167,7 +119,7 @@ function ShiftDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={handleOpenChange}
+      onOpenChange={onOpenChange}
     >
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>

@@ -65,7 +65,7 @@ export function BillingHistoryCard({
             </CardTitle>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Overview of your organization's recent billing activity.
+              Overview of your organization&apos;s recent billing activity.
             </p>
           </div>
 

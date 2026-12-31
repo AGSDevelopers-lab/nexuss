@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   CalendarPlus,
@@ -46,80 +46,44 @@ interface LeaveDialogProps {
   onSave: (leave: LeaveRequest) => void;
 }
 
-export function LeaveDialog({
+export function LeaveDialog(props: LeaveDialogProps) {
+  return (
+    <LeaveDialogInner
+      key={props.open ? (props.leave?.id ?? "new") : "closed"}
+      {...props}
+    />
+  );
+}
+
+function LeaveDialogInner({
   leave,
   open,
   onOpenChange,
   onSave,
 }: LeaveDialogProps) {
   const [employeeId, setEmployeeId] =
-    useState("");
+    useState(leave?.employeeId ?? "");
 
   const [employeeName, setEmployeeName] =
-    useState("");
+    useState(leave?.employeeName ?? "");
 
   const [department, setDepartment] =
-    useState("Engineering");
+    useState(leave?.department ?? "Engineering");
 
   const [leaveType, setLeaveType] =
-    useState<LeaveType>("Casual");
+    useState<LeaveType>(leave?.leaveType ?? "Casual");
 
   const [duration, setDuration] =
-    useState<LeaveDuration>("Full Day");
+    useState<LeaveDuration>(leave?.duration ?? "Full Day");
 
   const [fromDate, setFromDate] =
-    useState("");
+    useState(leave?.fromDate ?? "");
 
   const [toDate, setToDate] =
-    useState("");
+    useState(leave?.toDate ?? "");
 
   const [reason, setReason] =
-    useState("");
-
-  useEffect(() => {
-    if (leave) {
-      setEmployeeId(
-        leave.employeeId,
-      );
-
-      setEmployeeName(
-        leave.employeeName,
-      );
-
-      setDepartment(
-        leave.department,
-      );
-
-      setLeaveType(
-        leave.leaveType,
-      );
-
-      setDuration(
-        leave.duration,
-      );
-
-      setFromDate(
-        leave.fromDate,
-      );
-
-      setToDate(
-        leave.toDate,
-      );
-
-      setReason(
-        leave.reason,
-      );
-    } else {
-      setEmployeeId("");
-      setEmployeeName("");
-      setDepartment("Engineering");
-      setLeaveType("Casual");
-      setDuration("Full Day");
-      setFromDate("");
-      setToDate("");
-      setReason("");
-    }
-  }, [leave, open]);
+    useState(leave?.reason ?? "");
 
   const calculateDays = () => {
     if (!fromDate || !toDate) {

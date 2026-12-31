@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
   useState,
 } from "react";
+
+import { usePersistedState } from "@/hooks/use-persisted-state";
 
 import {
   FolderKanban,
@@ -52,25 +53,30 @@ const PROJECT_STORAGE_KEY =
 const TEMPLATE_STORAGE_KEY =
   "workforce-project-templates";
 
+const isProjectArray = (value: unknown): value is Project[] =>
+  Array.isArray(value);
+
+const isTemplateArray = (value: unknown): value is ProjectTemplate[] =>
+  Array.isArray(value);
+
 export default function ProjectsPage() {
   const [
     projectList,
     setProjectList,
-  ] = useState<Project[]>(
+  ] = usePersistedState<Project[]>(
+    PROJECT_STORAGE_KEY,
     initialProjects,
+    isProjectArray,
   );
 
   const [
     templateList,
     setTemplateList,
-  ] = useState<ProjectTemplate[]>(
+  ] = usePersistedState<ProjectTemplate[]>(
+    TEMPLATE_STORAGE_KEY,
     initialProjectTemplates,
+    isTemplateArray,
   );
-
-  const [
-    hydrated,
-    setHydrated,
-  ] = useState(false);
 
   const [search, setSearch] =
     useState("");
@@ -156,101 +162,6 @@ export default function ProjectsPage() {
     templateDialogOpen,
     setTemplateDialogOpen,
   ] = useState(false);
-
-  useEffect(() => {
-    try {
-      const storedProjects =
-        window.localStorage.getItem(
-          PROJECT_STORAGE_KEY,
-        );
-
-      const storedTemplates =
-        window.localStorage.getItem(
-          TEMPLATE_STORAGE_KEY,
-        );
-
-      if (storedProjects) {
-        const parsed =
-          JSON.parse(
-            storedProjects,
-          ) as Project[];
-
-        if (
-          Array.isArray(parsed)
-        ) {
-          setProjectList(
-            parsed.map(
-              (project) => ({
-                ...project,
-                isArchived:
-                  project.isArchived ??
-                  false,
-              }),
-            ),
-          );
-        }
-      }
-
-      if (storedTemplates) {
-        const parsedTemplates =
-          JSON.parse(
-            storedTemplates,
-          ) as ProjectTemplate[];
-
-        if (
-          Array.isArray(
-            parsedTemplates,
-          )
-        ) {
-          setTemplateList(
-            parsedTemplates,
-          );
-        }
-      }
-    } catch {
-      window.localStorage.removeItem(
-        PROJECT_STORAGE_KEY,
-      );
-
-      window.localStorage.removeItem(
-        TEMPLATE_STORAGE_KEY,
-      );
-    } finally {
-      setHydrated(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) {
-      return;
-    }
-
-    window.localStorage.setItem(
-      PROJECT_STORAGE_KEY,
-      JSON.stringify(
-        projectList,
-      ),
-    );
-  }, [
-    projectList,
-    hydrated,
-  ]);
-
-  useEffect(() => {
-    if (!hydrated) {
-      return;
-    }
-
-    window.localStorage.setItem(
-      TEMPLATE_STORAGE_KEY,
-      JSON.stringify(
-        templateList,
-      ),
-    );
-  }, [
-    templateList,
-    hydrated,
-  ]);
 
   const visibleProjects =
     useMemo(() => {

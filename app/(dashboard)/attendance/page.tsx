@@ -125,7 +125,6 @@ export default function AttendancePage() {
   }, [
     records,
     search,
-    period,
     department,
     shift,
     status,

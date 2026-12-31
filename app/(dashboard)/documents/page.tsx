@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
   useState,
 } from "react";
+
+import { usePersistedState } from "@/hooks/use-persisted-state";
 
 import {
   DocumentDetailsSheet,
@@ -34,19 +35,29 @@ const DOCUMENT_STORAGE_KEY =
 const FOLDER_STORAGE_KEY =
   "amrut-document-management-folders";
 
+const isDocumentArray = (value: unknown): value is DocumentRecord[] =>
+  Array.isArray(value);
+
+const isFolderArray = (value: unknown): value is DocumentFolder[] =>
+  Array.isArray(value);
+
 export default function DocumentsPage() {
   const [
     documentList,
     setDocumentList,
-  ] = useState<DocumentRecord[]>(
+  ] = usePersistedState<DocumentRecord[]>(
+    DOCUMENT_STORAGE_KEY,
     initialDocuments,
+    isDocumentArray,
   );
 
   const [
     folderList,
     setFolderList,
-  ] = useState<DocumentFolder[]>(
+  ] = usePersistedState<DocumentFolder[]>(
+    FOLDER_STORAGE_KEY,
     initialFolders,
+    isFolderArray,
   );
 
   const [
@@ -117,64 +128,6 @@ export default function DocumentsPage() {
     folderDialogOpen,
     setFolderDialogOpen,
   ] = useState(false);
-
-  useEffect(() => {
-    try {
-      const storedDocuments =
-        window.localStorage.getItem(
-          DOCUMENT_STORAGE_KEY,
-        );
-
-      if (storedDocuments) {
-        const parsed =
-          JSON.parse(
-            storedDocuments,
-          ) as DocumentRecord[];
-
-        if (Array.isArray(parsed)) {
-          setDocumentList(parsed);
-        }
-      }
-
-      const storedFolders =
-        window.localStorage.getItem(
-          FOLDER_STORAGE_KEY,
-        );
-
-      if (storedFolders) {
-        const parsed =
-          JSON.parse(
-            storedFolders,
-          ) as DocumentFolder[];
-
-        if (Array.isArray(parsed)) {
-          setFolderList(parsed);
-        }
-      }
-    } catch {
-      window.localStorage.removeItem(
-        DOCUMENT_STORAGE_KEY,
-      );
-
-      window.localStorage.removeItem(
-        FOLDER_STORAGE_KEY,
-      );
-    }
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem(
-      DOCUMENT_STORAGE_KEY,
-      JSON.stringify(documentList),
-    );
-  }, [documentList]);
-
-  useEffect(() => {
-    window.localStorage.setItem(
-      FOLDER_STORAGE_KEY,
-      JSON.stringify(folderList),
-    );
-  }, [folderList]);
 
   const filteredDocuments =
     useMemo(() => {
